@@ -70,7 +70,7 @@ export default function ProductCard({ product: p, locale }: Props) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
           <span className="vp-mono" style={{ fontSize: 12, fontWeight: 500 }}>{p.sku}</span>
           <span style={{ fontSize: 15, fontWeight: 600 }}>
-            {marketPrice(p.price, market).toFixed(2).replace('.', ',')} {tx('€/пог.м', '€/m')}
+            {marketPrice(p.price, market).toFixed(2).replace('.', ',')} {p.unit === 'tk' || p.unit === 'kpl' ? `€/${tx('шт', 'tk')}` : tx('€/пог.м', '€/m')}
           </span>
         </div>
         <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>{label}</div>

@@ -81,23 +81,25 @@ GRID = {
     'MPV301': 'mpv301-alumiinium-porandaliist-hobe-2.jpg',
     'KA1': 'KA1_2.jpg',
     'KA2': 'KA2_2.jpg',
-    # ── Värvivariantide SKU-d — kasutavad emaprofiili õiget värvipilti ──
-    'ASP40-NV': 'asp40-alumiinium-porandaliist-hobe.webp',
-    'ASP40-NS': 'asp40-alumiinium-porandaliist-must.webp',
-    'ASP40-OK': 'asp40-alumiinium-porandaliist-hobe.webp',
-    'ASP40-Y': 'asp40-alumiinium-porandaliist-hobe.webp',
-    'ASP60-NV': 'asp60-alumiinium-porandaliist-hobe.webp',
-    'ASP60-NS': 'asp60-alumiinium-porandaliist-must.webp',
-    'ASP60-OK': 'asp60-alumiinium-porandaliist-hobe.webp',
-    'ASP60-Y': 'asp60-alumiinium-porandaliist-hobe.webp',
-    'ASP80-NV': 'asp80-alumiinium-porandaliist.webp',
-    'ASP80-NS': 'asp80-alumiinium-porandaliist-must.webp',
-    'ASP80-OK': 'asp80-alumiinium-porandaliist.webp',
-    'ASP80-Y': 'asp80-alumiinium-porandaliist.webp',
-    'ASP100-NV': 'asp100-alumiinium-porandaliist-hobe.webp',
-    'ASP100-NS': 'asp100-alumiinium-porandaliist-must.webp',
-    'ASP100-OK': 'asp100-alumiinium-porandaliist-hobe.webp',
-    'ASP100-Y': 'asp100-alumiinium-porandaliist-hobe.webp',
+    # ── Põrandaliistu detailid — detaili enda pilt, MITTE profiili pilt ──
+    # (muidu arvab ostja, et tellib liistu). NV=välisnurk, NS=sisenurk,
+    # OK=otsakork, Y=ühendus. ASP40 välisnurga pilti pole -> ASP60 oma (sama kuju).
+    'ASP40-NV': 'asp60-outer.png',
+    'ASP40-NS': 'asp40-inner.png',
+    'ASP40-OK': 'asp40-endcap.png',
+    'ASP40-Y': 'asp40-connector.png',
+    'ASP60-NV': 'asp60-outer.png',
+    'ASP60-NS': 'asp60-inner.png',
+    'ASP60-OK': 'asp60-endcap.png',
+    'ASP60-Y': 'asp60-connector.png',
+    'ASP80-NV': 'asp80-outer.png',
+    'ASP80-NS': 'asp80-inner.png',
+    'ASP80-OK': 'asp80-endcap.png',
+    'ASP80-Y': 'asp80-connector.png',
+    'ASP100-NV': 'asp100-outer.png',
+    'ASP100-NS': 'asp100-inner.png',
+    'ASP100-OK': 'asp100-endcap.png',
+    'ASP100-Y': 'asp100-connector.png',
     # ── Pildita tooted (tekst-fallback) ──
     'DKP1010': None, 'DKP1515': None, 'DKP2020': None,
     'ASL302': None, 'ASL312': None, 'ASL300': None, 'ASL25': None, 'ASL40': None,
@@ -170,6 +172,15 @@ PHOTOS = {
     'KA1': ['KA1_2.jpg', 'KA1_1.jpg', 'KA1_3.jpg', 'KA1_4.jpg', 'KA1_7.jpg', 'KA1_5.jpg', 'KA1_8.jpg', 'KA1_9.jpg'],
     'KA2': ['KA2_2.jpg', 'KA2_1.jpg', 'KA2_3.jpg', 'KA2_5.jpg', 'KA2_6.jpg', 'KA2_7.jpg', 'KA2_8.jpg', 'KA2_9.jpg'],
     'P1': ['p1-varjuprofiili-tarvik-valge.jpg', 'p1-varjuprofiili-tarvik-must.jpg', 'p1-varjuprofiili-tarvik.jpg'],
+    # Detailid: oma pilt; ühendusel lisaks foto paigaldatud ühendusest.
+    'ASP40-NV': ['asp60-outer.png'], 'ASP40-NS': ['asp40-inner.png'], 'ASP40-OK': ['asp40-endcap.png'],
+    'ASP40-Y': ['asp40-connector.png', 'asp40-alumiinium-porandaliist-valge-uhendus.jpg'],
+    'ASP60-NV': ['asp60-outer.png'], 'ASP60-NS': ['asp60-inner.png'], 'ASP60-OK': ['asp60-endcap.png'],
+    'ASP60-Y': ['asp60-connector.png', 'asp60-alumiinium-porandaliist-must-uhendus.jpg'],
+    'ASP80-NV': ['asp80-outer.png'], 'ASP80-NS': ['asp80-inner.png'], 'ASP80-OK': ['asp80-endcap.png'],
+    'ASP80-Y': ['asp80-connector.png', 'asp80-alumiinium-porandaliist-must-uhendus.jpg'],
+    'ASP100-NV': ['asp100-outer.png'], 'ASP100-NS': ['asp100-inner.png'], 'ASP100-OK': ['asp100-endcap.png'],
+    'ASP100-Y': ['asp100-connector.png', 'asp100-alumiinium-porandaliist-must-uhendus.jpg'],
 }
 
 # Mõõtjoonised — poe gridis mitte kunagi; galerii lõppu.
@@ -303,11 +314,6 @@ def main():
 // nummerdatud faile (nt AST25_1.png), mille nimes pole "mootmed".
 const DIMENSION_FILES = new Set(Object.values(PRODUCT_DIMENSIONS).flat());
 
-// Värvivariandi SKU (ASP40-NV jne) -> emaprofiil.
-function parentSku(sku: string): string {
-  return sku.replace(/-(NV|NS|OK|Y)$/, '');
-}
-
 // Pildi roll failinime järgi — annab komponentidele sisuka alt-teksti.
 export function getImageRole(path: string): { dimension: boolean; color: string | null } {
   const file = path.split('/').pop() ?? '';
@@ -322,13 +328,7 @@ export function getImageRole(path: string): { dimension: boolean; color: string 
 // SIIN kunagi ei tagastata (isegi kui tootel on ainult mõõtjoonis, siis null →
 // kaart näitab SKU-teksti). null = pilti pole.
 export function getProductImagePath(sku: string): string | null {
-  const parent = parentSku(sku);
-  const img =
-    PRODUCT_IMAGES[sku] ??
-    PRODUCT_IMAGES[parent] ??
-    PRODUCT_PHOTOS[sku]?.[0] ??
-    PRODUCT_PHOTOS[parent]?.[0] ??
-    null;
+  const img = PRODUCT_IMAGES[sku] ?? PRODUCT_PHOTOS[sku]?.[0] ?? null;
   if (!img) return null;
   return `/assets/products/${img}`;
 }
@@ -336,10 +336,9 @@ export function getProductImagePath(sku: string): string | null {
 // Toote galerii: kaanepilt → fotod → mõõtjoonised (viimasena). Ainult päriselt
 // olemasolevad failid (loetelud genereeritud kausta sisust). Tühi => SKU-tekst.
 export function getProductImages(sku: string): string[] {
-  const parent = parentSku(sku);
-  const cover = PRODUCT_IMAGES[sku] ?? PRODUCT_IMAGES[parent] ?? null;
-  const photos = PRODUCT_PHOTOS[sku] ?? PRODUCT_PHOTOS[parent] ?? [];
-  const dims = PRODUCT_DIMENSIONS[sku] ?? PRODUCT_DIMENSIONS[parent] ?? [];
+  const cover = PRODUCT_IMAGES[sku] ?? null;
+  const photos = PRODUCT_PHOTOS[sku] ?? [];
+  const dims = PRODUCT_DIMENSIONS[sku] ?? [];
 
   const files: string[] = [];
   for (const f of [cover, ...photos, ...dims]) {

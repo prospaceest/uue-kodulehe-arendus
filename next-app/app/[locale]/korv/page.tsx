@@ -58,7 +58,7 @@ export default function CartPage() {
                       <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 4 }}>{item.sku}</div>
                       <div className="vp-display" style={{ fontSize: 28, marginBottom: 4 }}>{item.name}</div>
                       <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>
-                        {item.color}{item.ralCode ? ` · RAL ${item.ralCode}` : ''} · {(item.pieceLengthM * 1000).toFixed(0)} mm
+                        {item.color}{item.ralCode ? ` · RAL ${item.ralCode}` : ''}{item.perPiece ? '' : ` · ${(item.pieceLengthM * 1000).toFixed(0)} mm`}
                       </div>
                       <div style={{ display: 'flex', gap: 14, marginTop: 14, alignItems: 'center' }}>
                         <div className="vp-stepper" style={{ height: 36 }}>
@@ -73,7 +73,9 @@ export default function CartPage() {
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)' }}>
-                        {item.qty} × {fmt(item.pieceLengthM).replace('.', ',')} m × {fmt(item.pricePerM)} €
+                        {item.perPiece
+                          ? `${item.qty} ${tx('шт', 'tk')} × ${fmt(item.pricePerM)} €`
+                          : `${item.qty} × ${fmt(item.pieceLengthM).replace('.', ',')} m × ${fmt(item.pricePerM)} €`}
                       </div>
                       <div className="vp-display" style={{ fontSize: 32 }}>{fmt(lineTotal)}&nbsp;€</div>
                     </div>

@@ -12,7 +12,10 @@ export type CartItem = {
   ralCode?: string;
   pieceLengthM: number;
   qty: number;           // number of pieces
-  pricePerM: number;     // EUR/m incl. VAT
+  pricePerM: number;     // EUR/m incl. VAT (tükitootel: EUR/tk)
+  // Tükitoode (nurk, otsakork, komplekt): pieceLengthM = 1, pricePerM = tükihind,
+  // seega summavalem hind × qty × pikkus jääb samaks. Kuvamisel meetreid ei näidata.
+  perPiece?: boolean;
 };
 
 type CartState = { items: CartItem[] };

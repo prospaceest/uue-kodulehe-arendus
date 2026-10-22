@@ -33,6 +33,7 @@ export type Product = {
   colors: ProductColor[];
   specs: ProductSpec[];
   ralPrice?: number;
+  unit?: string;           // 'tk' | 'kpl' = hind on tüki/komplekti kohta, mitte jooksva meetri
   ledCompatible: boolean;
   hidden?: boolean;        // true = peidetud kõikjalt (loendid, otsing, sitemap, otse-URL 404)
   seoName: string;

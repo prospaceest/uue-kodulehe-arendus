@@ -24,8 +24,10 @@ export async function POST(req: NextRequest) {
       ? `${form.company || '—'}${form.contact ? ` (${form.contact})` : ''}`
       : `${form.firstName || ''} ${form.lastName || ''}`.trim() || '—';
 
-    const itemLines = (items || []).map((i: { sku: string; color: string; ralCode?: string; qty: number; pieceLengthM: number; pricePerM: number }) =>
-      `  ${i.sku} · ${i.color}${i.ralCode ? ` RAL ${i.ralCode}` : ''} · ${i.qty} tk × ${i.pieceLengthM} m = ${(i.qty * i.pieceLengthM).toFixed(1)} m · ${(i.pricePerM * i.qty * i.pieceLengthM).toFixed(2)} €`
+    const itemLines = (items || []).map((i: { sku: string; color: string; ralCode?: string; qty: number; pieceLengthM: number; pricePerM: number; perPiece?: boolean }) =>
+      i.perPiece
+        ? `  ${i.sku} · ${i.color}${i.ralCode ? ` RAL ${i.ralCode}` : ''} · ${i.qty} tk × ${i.pricePerM.toFixed(2)} € · ${(i.pricePerM * i.qty).toFixed(2)} €`
+        : `  ${i.sku} · ${i.color}${i.ralCode ? ` RAL ${i.ralCode}` : ''} · ${i.qty} tk × ${i.pieceLengthM} m = ${(i.qty * i.pieceLengthM).toFixed(1)} m · ${(i.pricePerM * i.qty * i.pieceLengthM).toFixed(2)} €`
     ).join('\n');
 
     const orderNr = body.orderNr || '';

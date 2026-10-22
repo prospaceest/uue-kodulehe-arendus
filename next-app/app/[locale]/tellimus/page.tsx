@@ -322,7 +322,7 @@ export default function CheckoutPage() {
                 </div>
                 <div>
                   <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)' }}>{item.sku} · {item.color}</div>
-                  <div style={{ fontSize: 13 }}>{item.qty} {tx('шт', 'tk')} × {item.pieceLengthM.toFixed(1)} m = {(item.qty * item.pieceLengthM).toFixed(1)} m</div>
+                  <div style={{ fontSize: 13 }}>{item.perPiece ? `${item.qty} ${tx('шт', 'tk')}` : `${item.qty} ${tx('шт', 'tk')} × ${item.pieceLengthM.toFixed(1)} m = ${(item.qty * item.pieceLengthM).toFixed(1)} m`}</div>
                 </div>
                 <div style={{ fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>{fmt(item.pricePerM * item.qty * item.pieceLengthM)} €</div>
               </div>

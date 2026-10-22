@@ -51,6 +51,9 @@ export default function ProductClient({ product, related, locale }: Props) {
   const { addItem } = useCart();
   const router = useRouter();
 
+  // Tükitoode (detailid, otsakomplektid): hind on tüki kohta, pikkust pole.
+  const perPiece = product.unit === 'tk' || product.unit === 'kpl';
+
   // Derive piece length from spec or category
   const pieceLength = (() => {
     const raw = product.specs.find((s) => s.k === 'Pikkus')?.v ?? '';
@@ -100,7 +103,7 @@ export default function ProductClient({ product, related, locale }: Props) {
   })();
 
   const totalMeters = +(qty * pieceLength).toFixed(2);
-  const total = (activePrice * totalMeters).toFixed(2).replace('.', ',');
+  const total = (activePrice * (perPiece ? qty : totalMeters)).toFixed(2).replace('.', ',');
 
   const fmt = (n: number) =>
     (Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/, '')).replace('.', ',');
@@ -228,7 +231,7 @@ export default function ProductClient({ product, related, locale }: Props) {
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 8, paddingBottom: 8, flexWrap: 'wrap' }}>
             <span className="vp-display" style={{ fontSize: 56 }}>{activePrice.toFixed(2).replace('.', ',')}&nbsp;€</span>
             <span className="vp-mono" style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--muted)' }}>
-              / {tx('пог.м', 'jooksev meeter')} · {tx('с НДС', 'KM-ga')}
+              / {perPiece ? tx('шт', 'tk') : tx('пог.м', 'jooksev meeter')} · {tx('с НДС', 'KM-ga')}
             </span>
           </div>
 
@@ -295,16 +298,18 @@ export default function ProductClient({ product, related, locale }: Props) {
             <div>
               <div className="vp-eyebrow" style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                 <span>{tx('Количество (шт)', 'Kogus (tk)')}</span>
-                <span style={{ color: 'var(--muted)' }}>1 {tx('шт', 'tk')} = {fmt(pieceLength)} {tx('м', 'm')}</span>
+                {!perPiece && <span style={{ color: 'var(--muted)' }}>1 {tx('шт', 'tk')} = {fmt(pieceLength)} {tx('м', 'm')}</span>}
               </div>
               <div className="vp-stepper">
                 <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
                 <input value={qty} onChange={(e) => setQty(Math.max(1, parseInt(e.target.value) || 1))} />
                 <button onClick={() => setQty(qty + 1)}>+</button>
               </div>
-              <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)', marginTop: 8, textTransform: 'uppercase' }}>
-                {qty > 1 ? `${qty} × ${fmt(pieceLength)} ${tx('м', 'm')} = ${fmt(totalMeters)} ${tx('м всего', 'm kokku')}` : `${fmt(pieceLength)} ${tx('м', 'm')}`}
-              </div>
+              {!perPiece && (
+                <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)', marginTop: 8, textTransform: 'uppercase' }}>
+                  {qty > 1 ? `${qty} × ${fmt(pieceLength)} ${tx('м', 'm')} = ${fmt(totalMeters)} ${tx('м всего', 'm kokku')}` : `${fmt(pieceLength)} ${tx('м', 'm')}`}
+                </div>
+              )}
             </div>
             <div style={{ flex: 1, textAlign: 'right' }}>
               <div className="vp-eyebrow" style={{ marginBottom: 4 }}>{tx('Итого', 'Kokku')}</div>
@@ -325,7 +330,8 @@ export default function ProductClient({ product, related, locale }: Props) {
                   color: isRal ? 'RAL' : (selectedColor?.name ?? color),
                   colorHex: isRal ? 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)' : color,
                   ralCode: isRal ? ralCode : undefined,
-                  pieceLengthM: pieceLength,
+                  pieceLengthM: perPiece ? 1 : pieceLength,
+                  perPiece: perPiece || undefined,
                   qty,
                   pricePerM: activePrice,
                 });
