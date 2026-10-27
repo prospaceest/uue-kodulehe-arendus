@@ -3299,6 +3299,7 @@
   },
   {
    "sku": "P1",
+   "hidden": true,
    "name": "P1",
    "nameRu": "P1",
    "collection": "Lisatarvikud",
