@@ -77,7 +77,7 @@ export const MARKETS: Record<MarketId, Market> = {
       instagramHandle: '@varjuprofiilid.ee',
       facebook: 'https://www.facebook.com/profile.php?id=61586852627963',
     },
-    sisters: ['prospace.ee', 'peitlenguksed.ee'],
+    sisters: ['prospace.ee', 'peitlenguksed.ee', 'nordhela.ee'],
     vatPercent: 24,
     shipping: { carrier: 'Venipak', price: 25, freeFrom: 200 },
     indexable: true,
@@ -109,9 +109,10 @@ export const MARKETS: Record<MarketId, Market> = {
       instagramHandle: '@varjoprofiilit.fi',
       facebook: 'https://www.facebook.com/varjoprofiilit.fi',
     },
-    // Tühi seni, kuni prospace.fi peal on päriselt midagi — surnud lingile
-    // jalusest viitamine on halvem kui puuduv link.
-    sisters: [],
+    // prospace.fi tuleb siia alles siis, kui seal on päriselt midagi — surnud
+    // lingile jalusest viitamine on halvem kui puuduv link. Nordhela on
+    // Prospace'i soomekeelne furnituuri e-pood (õdebränd).
+    sisters: ['nordhela.fi'],
     // 24%, MITTE Soome 25,5% — ja see on teadlik.
     //
     // EL-i kaugmüügi reegel: kuni piiriülene B2C-müük jääb alla 10 000 €
