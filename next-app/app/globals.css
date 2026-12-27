@@ -697,4 +697,4 @@ button { cursor: pointer; }
   .vp-hero2-lead { font-size: 16px; margin-top: 16px; }
   .vp-hero2-actions { margin-top: 24px; }
 }
-@media (max-width: 768px) { h2.vp-display { font-size: clamp(28px, 8.6vw, 38px) !important; line-height: 1.12; } }
+@media (max-width: 768px) { .vp-display:not(h1) { font-size: clamp(26px, 7.8vw, 34px) !important; line-height: 1.12; word-break: normal; } }
