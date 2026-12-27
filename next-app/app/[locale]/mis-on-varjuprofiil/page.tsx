@@ -58,7 +58,7 @@ const FAQ = [
   },
   {
     q: 'Milline on varjujoone suurus — kuidas valida sügavus?',
-    a: 'Profiili number tähistab tavaliselt sügavust millimeetrites: AST5 = 5mm, AST10 = 10mm, AST20 = 20mm. Väike varjujoon (5–10mm) on subtiilsem, sobib väiksematesse ruumidesse. Suurem varjujoon (20–35mm) on dramaatilisem, sobib avaramatesse ruumidesse ja kõrgematesse lagedesse.',
+    a: 'Profiili number näitab varjujoone mõõtu ligikaudu, täpne laius millimeetrites on tootelehel ja mõõtjoonisel. Väike varjujoon (5–10mm) on subtiilsem, sobib väiksematesse ruumidesse. Suurem varjujoon (20–35mm) on dramaatilisem, sobib avaramatesse ruumidesse ja kõrgematesse lagedesse.',
   },
 ];
 
