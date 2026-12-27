@@ -8,6 +8,7 @@ import Link from 'next/link';
 import ProductCard from './ProductCard';
 import { byDisplayOrder, type Product, type Category } from '@/lib/catalog';
 import { lp } from '@/lib/pageUrls';
+import { usePriceMode } from '@/lib/priceMode';
 
 const CAT_RU: Record<string, string> = {
   Laeprofiilid: 'Потолочные',
@@ -50,6 +51,7 @@ export default function CatalogClient({ products, categories, initialCat }: Prop
   const locale = useLocale();
   const tx = useTx();
   const market = marketForLocale(locale);
+  const { mode, show, label: vatLabel } = usePriceMode();
 
   const [activeCat, setActiveCat] = useState<string | null>(initialCat ?? null);
   const [colors, setColors] = useState<string[]>([]);
@@ -90,8 +92,8 @@ export default function CatalogClient({ products, categories, initialCat }: Prop
       return (
         (!led.length || (l !== undefined && led.includes(l))) &&
         (!colors.length || p.colors.some((c) => colors.includes(colorKey(c.name)))) &&
-        (!stock || p.inStock) &&
-        (maxPrice >= MAX_PRICE || marketPrice(p.price, market) <= maxPrice)
+        (!stock || p.ribbon === 'LAOS') &&
+        (maxPrice >= MAX_PRICE || show(marketPrice(p.price, market)) <= maxPrice)
       );
     });
     // Vaikimisi kataloogi järjestus (lib/catalog.ts DISPLAY_ORDER) — lagi →
@@ -99,7 +101,8 @@ export default function CatalogClient({ products, categories, initialCat }: Prop
     if (sort === 'price-asc') return list.sort((a, b) => marketPrice(a.price, market) - marketPrice(b.price, market));
     if (sort === 'price-desc') return list.sort((a, b) => marketPrice(b.price, market) - marketPrice(a.price, market));
     return list.sort(byDisplayOrder);
-  }, [inCat, led, colors, stock, maxPrice, sort, market]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- show sõltub ainult mode'ist ja turust
+  }, [inCat, led, colors, stock, maxPrice, sort, market, mode]);
 
   const chips = [
     ...(activeCat ? [{ label: catLabel(activeCat), remove: () => setActiveCat(null) }] : []),
@@ -177,12 +180,12 @@ export default function CatalogClient({ products, categories, initialCat }: Prop
             <label>
               <input type="checkbox" checked={stock} onChange={(e) => setStock(e.target.checked)} />
               <span>{tx('Только в наличии', 'Ainult laos')}</span>
-              <span className="n">{inCat.filter((p) => p.inStock).length}</span>
+              <span className="n">{inCat.filter((p) => p.ribbon === 'LAOS').length}</span>
             </label>
           </fieldset>
 
           <fieldset>
-            <legend>{tx('Цена (€/пог.м)', 'Hind (€/m)')}</legend>
+            <legend>{tx('Цена (€/пог.м)', 'Hind (€/m)')} · {vatLabel}</legend>
             <div className="vp-shop-range"><span>0 €</span><span>{maxPrice} €</span></div>
             <input
               type="range" min={1} max={MAX_PRICE} step={1} value={maxPrice}
