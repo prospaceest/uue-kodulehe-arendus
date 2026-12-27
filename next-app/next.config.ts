@@ -10,6 +10,20 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 // so a slashed destination turns every legacy hit into a 301 → 308 chain.
 const redirects = async () => [
   ...legacyImageRedirects,
+  // ── Poest välja võetud tooted (Harry, 27.12.2026) ───────────────────────
+  // hidden: true failis catalog.json. Ajutine (307), sest toote võib tagasi tuua.
+  { source: '/alumiinium-porandaliistud/mpa217', destination: '/tooted', permanent: false },
+  { source: '/ru/alyuminievye-plintusy/mpa217', destination: '/ru/katalog', permanent: false },
+  { source: '/alumiinijalkalistat/mpa217', destination: '/tuotteet', permanent: false },
+  { source: '/sv/aluminiumgolvlister/mpa217', destination: '/sv/produkter', permanent: false },
+  { source: '/alumiinium-porandaliistud/mpa015', destination: '/tooted', permanent: false },
+  { source: '/ru/alyuminievye-plintusy/mpa015', destination: '/ru/katalog', permanent: false },
+  { source: '/alumiinijalkalistat/mpa015', destination: '/tuotteet', permanent: false },
+  { source: '/sv/aluminiumgolvlister/mpa015', destination: '/sv/produkter', permanent: false },
+  { source: '/varjuprofiilid/poranda/avp859', destination: '/tooted', permanent: false },
+  { source: '/ru/dekor-profili/pol/avp859', destination: '/ru/katalog', permanent: false },
+  { source: '/varjoprofiilit/lattia/avp859', destination: '/tuotteet', permanent: false },
+  { source: '/sv/skuggprofiler/golv/avp859', destination: '/sv/produkter', permanent: false },
   // ── Category pages ──────────────────────────────────────────────────────
   { source: '/lae-led-varjuprofiilid',                   destination: '/led-varjuprofiilid/lae',       permanent: true },
   { source: '/lae-led-varjuprofiilid/:path*',            destination: '/led-varjuprofiilid/lae',       permanent: true },

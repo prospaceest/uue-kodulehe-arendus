@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import Link from 'next/link';
 import { products, productUrl, productText } from '@/lib/catalog';
-import { getProductImagePath } from '@/lib/productImages';
+import { getCardImagePath } from '@/lib/cardImages';
 import { lp, pageAlternates } from '@/lib/pageUrls';
 
 type Asukoht = 'lae' | 'poranda' | 'seina' | 'kesklae';
@@ -139,7 +139,7 @@ export default async function LedCategoryPage({ params }: Props) {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
               {categoryProducts.map((p) => {
-                const img = getProductImagePath(p.sku);
+                const img = getCardImagePath(p.sku);
                 const href = productUrl(p, locale);
                 return (
                   <Link key={p.sku} href={href} style={{ border: 'var(--border)', display: 'block', textDecoration: 'none', color: 'inherit', background: 'var(--paper)' }}>

@@ -7,7 +7,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/cart';
 import { productUrl, productText, type Product } from '@/lib/catalog';
-import { getProductImages, getProductImagePath, getImageRole } from '@/lib/productImages';
+import { getProductImages, getImageRole } from '@/lib/productImages';
+import { getCardImagePath, withCardImage } from '@/lib/cardImages';
 import { splitDescription } from '@/lib/productCopy';
 import { lp } from '@/lib/pageUrls';
 
@@ -122,7 +123,7 @@ export default function ProductClient({ product, related, locale }: Props) {
 
   // Image URLs for gallery — resolved from the PRODUCT_IMAGES manifest
   // (same source the catalog cards use), not a naive {SKU}_1.jpg guess.
-  const imgSlots = getProductImages(product.sku);
+  const imgSlots = withCardImage(product.sku, getProductImages(product.sku));
   const validSlots = imgSlots.filter((_, i) => !imgFailed[i]);
 
   // Sisukas alt igale pildile: mõõtjoonis ja värvivariant said varem tühja alt'i,
@@ -435,7 +436,7 @@ export default function ProductClient({ product, related, locale }: Props) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
             {related.map((p) => {
               const href = productUrl(p, locale);
-              const relImg = getProductImagePath(p.sku);
+              const relImg = getCardImagePath(p.sku);
               return (
                 <Link key={p.sku} href={href} style={{ border: 'var(--border)', display: 'block', textDecoration: 'none', color: 'inherit', background: 'var(--paper)' }}>
                   <div className="vp-photo" style={{ aspectRatio: '1', borderBottom: 'var(--border)', position: 'relative' }}>
