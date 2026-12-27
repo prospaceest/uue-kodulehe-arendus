@@ -51,12 +51,12 @@
   },
   "home": {
     "collections": {
-      "eyebrow": "02 / Kollektsioonid",
+      "eyebrow": "Kollektsioonid",
       "title": "Osta kategooria järgi",
       "viewAll": "Vaata kõiki →"
     },
     "configurator": {
-      "eyebrow": "03 / Tööriist",
+      "eyebrow": "Tööriist",
       "title": "Konfiguraator",
       "desc": "Sisesta vajalik meetrite kogus ja vali profiili tüüp - arvutame välja vajaliku tükkide arvu.",
       "fieldMeters": "Vajalik kogus (m)",
@@ -70,22 +70,22 @@
       "ctaFloor": "Vaata põrandaprofiile →"
     },
     "bestsellers": {
-      "eyebrow": "04 / Enimmüüdud",
+      "eyebrow": "Enimmüüdud",
       "title": "Top 10"
     },
     "inspiration": {
-      "eyebrow": "05 / Päris projektid",
+      "eyebrow": "Päris projektid",
       "title": "Inspiratsioon"
     },
     "social": {
-      "eyebrow": "06 / Sotsiaalmeedia"
+      "eyebrow": "Sotsiaalmeedia"
     },
     "blog": {
-      "eyebrow": "07 / Uudised",
+      "eyebrow": "Uudised",
       "title": "Juhendid & inspiratsioon"
     },
     "partners": {
-      "eyebrow": "08 / Kliendid ja koostööpartnerid",
+      "eyebrow": "Kliendid ja koostööpartnerid",
       "title": "Usaldatud eesti arhitektide ja ehitajate poolt"
     }
   },

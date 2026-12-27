@@ -22,6 +22,7 @@
 
 import fiMessages from '@/messages/fi.json';
 import svMessages from '@/messages/sv.json';
+import { plainLabel } from './plainLabel';
 import { txKey } from './txKey';
 
 const DICTS: Record<string, Record<string, string>> = {
@@ -35,9 +36,9 @@ const DICTS: Record<string, Record<string, string>> = {
  * @param et eestikeelne tekst (endise ternari väär haru) — ühtlasi tõlke võti
  */
 export function tx(locale: string, ru: string, et: string): string {
-  if (locale === 'ru') return ru;
-  if (locale === 'et') return et;
-  return DICTS[locale]?.[txKey(et)] ?? et;
+  if (locale === 'ru') return plainLabel(ru);
+  if (locale === 'et') return plainLabel(et);
+  return plainLabel(DICTS[locale]?.[txKey(et)] ?? et);
 }
 
 /** Sama massiividele: `ru ? [...] : [...]`. Iga element eraldi läbi sõnastiku. */

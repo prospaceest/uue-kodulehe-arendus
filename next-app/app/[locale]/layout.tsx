@@ -8,7 +8,6 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { routing } from '@/i18n/routing';
 import type { Locale } from '@/i18n/config';
 import Header from '@/components/layout/Header';
-import TopStrip from '@/components/layout/TopStrip';
 import Footer from '@/components/layout/Footer';
 import { CartProvider } from '@/lib/cart';
 import JsonLd from '@/components/seo/JsonLd';
@@ -125,7 +124,6 @@ export default async function LocaleLayout({ children, params }: Props) {
         <body>
           <NextIntlClientProvider messages={messages}>
             <CartProvider>
-              <TopStrip />
               <Header />
               <main>{children}</main>
               <Footer />

@@ -9,6 +9,7 @@ import ProductCard from './ProductCard';
 import { byDisplayOrder, type Product, type Category } from '@/lib/catalog';
 import { lp } from '@/lib/pageUrls';
 import { usePriceMode } from '@/lib/priceMode';
+import PriceToggle from '@/components/PriceToggle';
 
 const CAT_RU: Record<string, string> = {
   Laeprofiilid: 'Потолочные',
@@ -208,6 +209,7 @@ export default function CatalogClient({ products, categories, initialCat }: Prop
                 <button type="button" className="vp-shop-clear" onClick={clearAll}>{tx('Очистить все', 'Tühjenda kõik')}</button>
               )}
             </div>
+            <PriceToggle />
             <select aria-label={tx('Сортировка', 'Järjestus')} value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
               <option value="catalog">{tx('По каталогу', 'Kataloogi järjestus')}</option>
               <option value="price-asc">{tx('Цена ↑', 'Hind ↑')}</option>

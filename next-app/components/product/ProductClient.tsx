@@ -10,6 +10,7 @@ import { productUrl, productText, type Product } from '@/lib/catalog';
 import { getProductImages, getImageRole } from '@/lib/productImages';
 import { getCardImagePath, withCardImage } from '@/lib/cardImages';
 import { Price, usePriceMode } from '@/lib/priceMode';
+import PriceToggle from '@/components/PriceToggle';
 import { splitDescription } from '@/lib/productCopy';
 import { lp } from '@/lib/pageUrls';
 
@@ -201,7 +202,7 @@ export default function ProductClient({ product, related, locale }: Props) {
           <div className="vp-eyebrow" style={{ marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <span>{catLabel}</span>
             {product.ledCompatible && (
-              <span style={{ background: '#F4B400', color: '#3a2400', border: '1.5px solid #3a2400', fontFamily: 'JetBrains Mono', fontWeight: 700, fontSize: 10, padding: '3px 7px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>⚡ LED</span>
+              <span className="vp-mono" style={{ border: '1px solid #a8482a', color: '#a8482a', fontSize: 11, padding: '2px 7px' }}>LED</span>
             )}
             {product.ribbon && <span style={{ color: 'var(--accent)' }}>· {product.ribbon}</span>}
           </div>
@@ -232,6 +233,7 @@ export default function ProductClient({ product, related, locale }: Props) {
           )}
 
           {/* Price */}
+          <div style={{ marginBottom: 14 }}><PriceToggle /></div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 8, paddingBottom: 8, flexWrap: 'wrap' }}>
             <span className="vp-display" style={{ fontSize: 56 }}>{show(activePrice).toFixed(2).replace('.', ',')}&nbsp;€</span>
             <span className="vp-mono" style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--muted)' }}>

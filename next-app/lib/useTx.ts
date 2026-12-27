@@ -9,6 +9,7 @@
 // messages/et.json, kus "auto" plokki ei ole. Eesti lehe pakett ei kasva.
 
 import { useLocale, useMessages } from 'next-intl';
+import { plainLabel } from './plainLabel';
 import { txKey } from './txKey';
 
 export type Tx = (ru: string, et: string) => string;
@@ -18,9 +19,9 @@ export function useTx(): Tx {
   const messages = useMessages() as { auto?: Record<string, string> };
 
   return (ru: string, et: string) => {
-    if (locale === 'ru') return ru;
-    if (locale === 'et') return et;
-    return messages?.auto?.[txKey(et)] ?? et;
+    if (locale === 'ru') return plainLabel(ru);
+    if (locale === 'et') return plainLabel(et);
+    return plainLabel(messages?.auto?.[txKey(et)] ?? et);
   };
 }
 

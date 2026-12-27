@@ -53,7 +53,7 @@ export default function KontoPage() {
         <div style={{ padding: '40px 40px', borderRight: 'var(--border)' }}>
           <div className="vp-eyebrow" style={{ marginBottom: 18 }}>{tx('Профиль', 'Profiil')}</div>
           <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 20 }}>
-            <div style={{ width: 56, height: 56, background: 'var(--ink)', color: 'var(--paper)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Bebas Neue', fontSize: 24 }}>
+            <div style={{ width: 56, height: 56, background: 'var(--ink)', color: 'var(--paper)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: '"VP Display", sans-serif', fontSize: 24 }}>
               {initials}
             </div>
             <div>

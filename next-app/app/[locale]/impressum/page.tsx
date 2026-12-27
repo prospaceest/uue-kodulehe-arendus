@@ -51,22 +51,22 @@ export default function LegalPage() {
               .replace('{reg}', site.regNr)
               .replace('{vat}', site.kmkr)
               .replace('{addr}', site.addressFull)}</p>
-            <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('1. Размещение заказа', '1. Tellimuse esitamine')}</h3>
+            <h3 style={{ fontFamily: '"VP Display", sans-serif', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('1. Размещение заказа', '1. Tellimuse esitamine')}</h3>
             <p>{tx('Заказ считается оформленным после подтверждения по электронной почте. Продавец оставляет за собой право отказать в заказе в течение 24 ч, если товара нет на складе.', 'Tellimus loetakse esitatuks pärast kinnitust meili teel. Müüja jätab endale õiguse tellimusest keelduda 24 h jooksul, kui kaup pole laos.')}</p>
-            <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('2. Цены и оплата', '2. Hinnad ja maksmine')}</h3>
+            <h3 style={{ fontFamily: '"VP Display", sans-serif', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('2. Цены и оплата', '2. Hinnad ja maksmine')}</h3>
             <p>{tx('Все цены включают НДС 24%. Оплата SEPA-переводом по счёту. Товар остаётся собственностью продавца до полной оплаты.', 'Kõik hinnad sisaldavad käibemaksu 24%. Tasumine SEPA ülekandega arve alusel. Kaup jääb müüja omandisse kuni täieliku tasumiseni.')}</p>
-            <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('3. Доставка', '3. Tarne')}</h3>
+            <h3 style={{ fontFamily: '"VP Display", sans-serif', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('3. Доставка', '3. Tarne')}</h3>
             <p>{tx('Доставка Venipak 2–4 рабочих дня (со склада). RAL под заказ — 4–5 недель. Доставка 25 € + НДС, при заказе свыше 200 € — бесплатно.', 'Tarne Venipakiga 2–4 tööpäeva (laokaup). RAL eritoonid 4–5 nädalat. Tarnekulu 25 € + KM, üle 200 € tellimuste puhul tasuta.')}</p>
-            <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('4. Возврат', '4. Tagastamine')}</h3>
+            <h3 style={{ fontFamily: '"VP Display", sans-serif', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('4. Возврат', '4. Tagastamine')}</h3>
             <p>{tx('Право возврата в течение 14 дней на основании VÕS § 56. Не распространяется на товары, изготовленные под заказ.', '14-päevane tagastusõigus VÕS § 56 alusel. Ei kehti eritellimusel valmistatud toodetele.')}</p>
           </>}
 
           {section === 'privacy' && <>
             <h2 className="vp-display" style={{ fontSize: 48, color: 'var(--ink)', margin: '0 0 18px' }}>{tx('Политика конфиденциальности', 'Privaatsuspoliitika')}</h2>
             <p>{tx('{legal} собирает и обрабатывает персональные данные в соответствии с GDPR. Контролёр данных — {legal}.', '{legal} kogub ja töötleb isikuandmeid kooskõlas isikuandmete kaitse üldmäärusega (GDPR). Andmete vastutav töötleja: {legal}.').replaceAll('{legal}', site.legal)}</p>
-            <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('Что собираем', 'Mida kogume')}</h3>
+            <h3 style={{ fontFamily: '"VP Display", sans-serif', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('Что собираем', 'Mida kogume')}</h3>
             <p>{tx('Имя, e-mail, телефон, адрес — необходимы для выполнения заказа. Платёжные данные не храним — перевод проходит напрямую между банками.', 'Nimi, e-post, telefon, aadress — vajalik tellimuse täitmiseks. Maksete andmeid me ei talleta — ülekanne toimub otse pankade vahel.')}</p>
-            <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('Хранение', 'Säilitamine')}</h3>
+            <h3 style={{ fontFamily: '"VP Display", sans-serif', fontSize: 32, color: 'var(--ink)', margin: '32px 0 12px' }}>{tx('Хранение', 'Säilitamine')}</h3>
             <p>{tx('Данные заказов храним 7 лет (требование бухгалтерии). Данные рассылки — до отписки.', 'Tellimuste andmeid säilitame 7 aastat (raamatupidamise nõue). Newsletter-andmed kuni tellimuse lõpetamiseni.')}</p>
           </>}
 

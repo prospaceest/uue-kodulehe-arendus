@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCart } from '@/lib/cart';
@@ -26,6 +26,8 @@ const NAV_LINKS = [
   // { key: 'blog',        href: '/uudised'       },
   { key: 'salon',       href: '/salong'        },
 ];
+
+const LANG_NAME: Record<string, string> = { et: 'Eesti', ru: 'Русский', fi: 'Suomi', sv: 'Svenska' };
 
 export default function Header() {
   const t = useTranslations('nav');
@@ -78,6 +80,22 @@ export default function Header() {
   const cartHref = lp('/korv', locale);
   const accountHref = lp('/konto', locale);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const langRef = useRef<HTMLDetailsElement>(null);
+
+  // Keelemenüü sulgub klõpsuga mujale ja Esc-klahviga.
+  useEffect(() => {
+    const close = (e: Event) => {
+      const d = langRef.current;
+      if (!d?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !d.contains(e.target as Node)) d.open = false;
+    };
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('click', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, []);
 
   return (
     <>
@@ -115,7 +133,7 @@ export default function Header() {
 
         <nav className="vp-nav" aria-label="Peamine navigatsioon">
           {navLinks.map(({ key, href }) => (
-            <Link key={key} href={lp(href, locale)}>
+            <Link key={key} href={lp(href, locale)} aria-current={pathname === lp(href, locale) ? 'page' : undefined}>
               {t(key as Parameters<typeof t>[0])}
             </Link>
           ))}
@@ -126,35 +144,27 @@ export default function Header() {
       <button className="vp-hamburger" onClick={() => setMobileOpen(true)} aria-label="Menüü">☰</button>
       <div className="vp-nav-right">
         {/* Search */}
-        <Link href={lp('/otsing', locale)} aria-label={t('search')} className={styles.iconBtn}>
-          ⌕
+        <Link href={lp('/otsing', locale)} aria-label={t('search')} className={styles.search}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 5 5" /></svg>
         </Link>
 
-        {/* Locale switcher */}
-        <span
-          role="group"
-          aria-label={tLocale('switch.aria')}
-          className={styles.localeSwitcher}
-        >
-          {localeChoices.map((code, i) => (
-            <span key={code} style={{ display: 'contents' }}>
-              {i > 0 && <span aria-hidden className={styles.localeSep}>|</span>}
-              <button
-                type="button"
-                onClick={() => switchLocale(code)}
-                aria-pressed={locale === code}
-                className={styles.localeBtn}
-                data-active={locale === code}
-              >
-                {code === 'et' || code === 'ru' ? tLocale(code) : code.toUpperCase()}
-              </button>
-            </span>
-          ))}
-        </span>
+        {/* Keelevalik rippmenüüna, nagu Nordgapil */}
+        <details className={styles.lang} ref={langRef}>
+          <summary aria-label={tLocale('switch.aria')}>{locale.toUpperCase()} <span aria-hidden="true">▾</span></summary>
+          <ul>
+            {localeChoices.map((code) => (
+              <li key={code}>
+                <button type="button" aria-current={locale === code ? 'true' : undefined} onClick={() => { langRef.current?.removeAttribute('open'); switchLocale(code); }}>
+                  {LANG_NAME[code] ?? code}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
 
         {/* Account — shows UserButton when signed in, link when signed out */}
         <Show when="signed-out">
-          <Link href={accountHref} className={styles.iconBtn}>
+          <Link href={accountHref} className={styles.boxBtn}>
             {t('account')}
           </Link>
         </Show>
@@ -172,7 +182,7 @@ export default function Header() {
         {/* Cart */}
         <Link href={cartHref} className={styles.cartPill}>
           <span>{t('cart')}</span>
-          <span className="vp-mono" style={{ fontSize: 11 }}>{totalItems}</span>
+          {totalItems > 0 && <span>{totalItems}</span>}
         </Link>
       </div>
     </header>

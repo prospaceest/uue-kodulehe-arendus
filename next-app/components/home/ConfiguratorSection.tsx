@@ -1,6 +1,7 @@
 'use client';
 
 import { Price } from '@/lib/priceMode';
+import { getCardImagePath } from '@/lib/cardImages';
 import Link from 'next/link';
 import { useTx } from '@/lib/useTx';
 import { useLocale, useTranslations } from 'next-intl';
@@ -104,35 +105,14 @@ function Configurator() {
   );
 }
 
-function Top10Thumb({ sku, rank }: { sku: string; rank: number }) {
-  const s = sku.toUpperCase();
-  // Try multiple candidate paths in order
-  const candidates = [
-    `/assets/products/${s}_1.jpg`,
-    `/assets/products/${s}_1.webp`,
-    `/assets/products/${s}_4.webp`,
-    `/assets/products/${s}.jpg`,
-    `/assets/products/${s}_1.png`,
-    `/assets/products/${s} h%C3%B5be.jpg`,  // "hõbe" URL-encoded
-  ];
-  const [idx, setIdx] = useState(0);
-  const allFailed = idx >= candidates.length;
+function Top10Thumb({ sku }: { sku: string }) {
+  const src = getCardImagePath(sku);
 
   return (
     <div style={{ width: 64, height: 64, flexShrink: 0, border: '1px solid var(--ink)', position: 'relative', overflow: 'hidden', background: 'var(--paper-2)' }}>
-      {!allFailed ? (
+      {src && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={candidates[idx]}
-          alt={sku}
-          onError={() => setIdx((i) => i + 1)}
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-          loading="lazy"
-        />
-      ) : (
-        <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'JetBrains Mono', fontSize: 9, color: 'var(--muted)', textTransform: 'uppercase' }}>
-          {String(rank).padStart(2, '0')}
-        </span>
+        <img src={src} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
       )}
     </div>
   );
@@ -157,7 +137,7 @@ function Bestsellers() {
       </h2>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-        {top10.map((prod, i) => {
+        {top10.map((prod) => {
           if (!prod) return null;
           const href = productUrl(prod, locale);
 
@@ -167,7 +147,7 @@ function Bestsellers() {
               href={href}
               style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid rgba(0,0,0,0.1)', textDecoration: 'none', color: 'inherit' }}
             >
-              <Top10Thumb sku={prod.sku} rank={i + 1} />
+              <Top10Thumb sku={prod.sku} />
               <div style={{ flex: 1 }}>
                 <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)' }}>{prod.sku}</div>
                 <div style={{ fontSize: 14, fontWeight: 600 }}><Price gross={prod.price} unit="€/m" /></div>

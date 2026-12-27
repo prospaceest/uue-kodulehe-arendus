@@ -31,7 +31,7 @@ export default function LoginPage() {
                 borderRadius: 0,
                 background: 'var(--paper)',
               },
-              headerTitle: { fontFamily: 'Bebas Neue, sans-serif', fontSize: 28 },
+              headerTitle: { fontFamily: '"VP Display", sans-serif', fontSize: 28 },
               formButtonPrimary: {
                 background: 'var(--ink)',
                 borderRadius: 0,

@@ -66,8 +66,8 @@ export default async function InspirationGrid() {
             <div className="vp-eyebrow" style={{ marginBottom: 6 }}>
               {tx(locale, p.labelRu, p.labelEt)}
             </div>
-            <h3 style={{ fontFamily: "'Inter', serif", fontStyle: 'italic', fontWeight: 400, fontSize: 22, margin: 0, lineHeight: 1.3 }}>
-              &ldquo;{tx(locale, p.titleRu, p.titleEt)}.&rdquo;
+            <h3 style={{ fontWeight: 600, fontSize: 20, margin: 0, lineHeight: 1.3 }}>
+              {tx(locale, p.titleRu, p.titleEt)}
             </h3>
             <div className="vp-mono" style={{ fontSize: 11, marginTop: 10, color: 'var(--muted)' }}>
               {p.profiles} · {p.meters}

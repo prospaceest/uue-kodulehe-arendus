@@ -3,11 +3,13 @@
   top: 0;
   z-index: 50;
   background: var(--paper);
-  border-bottom: var(--border);
+  border-bottom: 1px solid var(--ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 32px;
+  gap: 20px;
+  min-height: 66px;
+  padding: 12px 28px;
 }
 
 .left {
@@ -30,61 +32,62 @@
   color: var(--ink);
 }
 
-.iconBtn {
-  font-size: 18px;
-  color: var(--ink);
-  text-decoration: none;
+.search {
   display: inline-flex;
   align-items: center;
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
 }
 
-.localeSwitcher {
+.boxBtn,
+.cartPill,
+.lang summary {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-}
-
-.localeBtn {
-  background: transparent;
-  border: none;
-  padding: 2px 4px;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  letter-spacing: inherit;
-  color: var(--ink);
-  opacity: 0.45;
-  font-weight: 400;
-}
-
-.localeBtn[data-active='true'] {
-  opacity: 1;
-  font-weight: 600;
-}
-
-.localeSep {
-  opacity: 0.35;
-}
-
-.cartPill {
-  border: var(--border);
-  padding: 6px 12px;
-  display: inline-flex;
   gap: 8px;
-  align-items: center;
-  text-decoration: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
   color: var(--ink);
-  font-family: 'Inter', sans-serif;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cartPill { background: var(--ink); color: var(--paper); }
+
+.lang { position: relative; }
+.lang summary { padding: 0 12px; list-style: none; cursor: pointer; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 70;
+  min-width: 140px;
+  margin: 0;
+  padding: 6px 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  list-style: none;
+}
+.lang li button {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+.lang li button:hover { background: var(--paper-2); }
+.lang li button[aria-current='true'] { font-weight: 700; }
+
+@media (max-width: 560px) {
+  .header { gap: 8px; padding: 10px 16px; }
+  .boxBtn { display: none; }
 }

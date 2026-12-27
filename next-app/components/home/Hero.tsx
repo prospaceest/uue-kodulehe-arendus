@@ -1,26 +1,20 @@
-import { useTranslations } from 'next-intl';
-import { tx, txList } from '@/lib/tx';
+import { tx } from '@/lib/tx';
 import { getLocale } from 'next-intl/server';
 import Link from 'next/link';
-import { products } from '@/lib/catalog';
 import { lp } from '@/lib/pageUrls';
 import { marketForLocale } from '@/lib/markets';
 
 export default async function Hero() {
   const locale = await getLocale();
   const market = marketForLocale(locale);
-  const t = useTranslations;
-  const ru = locale === 'ru';
-  const inStock = products.filter((p) => p.inStock).length;
-
-  const stats = [
-    { n: String(inStock),  l: tx(locale, 'Товаров на складе', 'Toodet laos')           },
-    // Piir turult: Eesti 200 €, Soome 300 €. Varem oli "200 €+" kõvasti sees
-    // ja Soome leht lubas seetõttu vale piiri.
-    { n: `${market.shipping.freeFrom} €+`, l: tx(locale, 'Бесплатная доставка по Эстонии', 'Tasuta tarne Eestis') },
-    { n: '∞',              l: tx(locale, 'Оттенков RAL', 'RAL värvitoone')         },
-    { n: tx(locale, '14 дн.', '14 p'), l: tx(locale, 'Право возврата', 'Tagastusõigus')          },
-  ];
+  // Tasuta tarne piir turult: Eesti 200 €, Soome 300 €.
+  const free = market.shipping.freeFrom;
+  const facts: string[] = {
+    et: [`Tasuta tarne alates ${free} €`, 'Tarne 1–3 päeva', 'Kõik RAL-toonid', '14-päevane tagastus (v.a RAL)'],
+    ru: [`Бесплатная доставка от ${free} €`, 'Доставка 1–3 дня', 'Все оттенки RAL', 'Возврат 14 дней (кроме RAL)'],
+    fi: [`Ilmainen toimitus alkaen ${free} €`, tx('fi', 'Доставка 1–3 дня', 'Tarne 1–3 päeva'), 'Kaikki RAL-sävyt', '14 päivän palautusoikeus (ei RAL)'],
+    sv: [`Fri frakt från ${free} €`, tx('sv', 'Доставка 1–3 дня', 'Tarne 1–3 päeva'), 'Alla RAL-kulörer', '14 dagars returrätt (ej RAL)'],
+  }[locale] ?? [];
 
   const catalogHref = lp('/tooted', locale);
 
@@ -30,11 +24,10 @@ export default async function Hero() {
       style={{
         position: 'relative',
         width: '100%',
-        height: 'calc(100vh - 60px)',
+        height: 'calc(100vh - 66px)',
         minHeight: 640,
         maxHeight: 920,
         overflow: 'hidden',
-        borderBottom: 'var(--border)',
         background: '#0a0a0a',
         color: '#fff',
       }}
@@ -61,30 +54,15 @@ export default async function Hero() {
       <div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none',
         background: 'linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.1) 40%, transparent 60%)' }} />
 
-      {/* Top eyebrow row */}
-      <div className="vp-hero-eyebrow" style={{
-        position: 'absolute', top: 32, left: 56, right: 56, zIndex: 3,
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        fontFamily: 'JetBrains Mono, monospace', fontSize: 11,
-        textTransform: 'uppercase', letterSpacing: '0.12em',
-        color: 'rgba(255,255,255,0.85)',
-      }}>
-        <span>{tx(locale, '★ Коллекция 026 — Весна 2026', '★ Kollektsioon 026 — Kevad 2026')}</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#ff5544', display: 'inline-block', boxShadow: '0 0 8px rgba(255,85,68,0.7)' }} />
-          Live · {inStock} {tx(locale, 'товаров на складе', 'toodet laos')}
-        </span>
-      </div>
-
       {/* Headline + CTA */}
       <div className="vp-hero-body" style={{
         position: 'absolute', inset: 0, zIndex: 3,
-        display: 'flex', flexDirection: 'column', justifyContent: 'center',
-        padding: '100px 56px 140px',
+        display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
+        padding: '100px 44px 112px',
       }}>
         <h1 className="vp-display" style={{
-          fontSize: 'clamp(56px, 7.5vw, 132px)',
-          margin: 0, lineHeight: 0.94, color: '#fff',
+          fontSize: 'clamp(48px, 6.6vw, 104px)',
+          margin: 0, lineHeight: 1, color: '#fff',
           maxWidth: '18ch', textShadow: '0 2px 40px rgba(0,0,0,0.3)',
         }}>
           {tx(locale, 'Чистая линия.', 'Puhas joon.')}<br />
@@ -98,24 +76,6 @@ export default async function Hero() {
         }}>
           {tx(locale, 'Алюминиевые теневые профили для потолка, пола и стены. Вместо плинтусов и карнизов — тонкая теневая линия, при желании с мягкой LED-подсветкой.', 'Alumiiniumist varjuprofiilid laele, põrandale ja seinale. Liistude ja karniiside asemel peen varjujoon — soovi korral pehme LED-valgusega.')}
         </p>
-
-        {/* Faktimärgised — samad piirjooned ja mono-kiri nagu mujal, ilma ümarnurkade ja varjudeta */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 26 }}>
-          {txList(locale, ['LED опция', 'Оттенки RAL', 'Доставка 1–3 дня'], ['LED võimalus', 'RAL toonid', 'Tarne 1–3 päeva']).map((chip) => (
-            <span
-              key={chip}
-              className="vp-mono"
-              style={{
-                padding: '8px 14px',
-                border: '1.5px solid rgba(255,255,255,0.55)',
-                fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em',
-                color: 'rgba(255,255,255,0.92)',
-              }}
-            >
-              {chip}
-            </span>
-          ))}
-        </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginTop: 28 }}>
           <Link
@@ -161,31 +121,10 @@ export default async function Hero() {
         )}
       </div>
 
-      {/* Stats strip */}
-      <div className="vp-hero-stats" style={{
-        position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 3,
-        display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
-        borderTop: '1px solid rgba(255,255,255,0.18)',
-        background: 'rgba(0,0,0,0.35)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        color: '#fff',
-      }}>
-        {stats.map((s, i) => (
-          <div key={i} style={{
-            padding: '22px 28px',
-            borderRight: i < 3 ? '1px solid rgba(255,255,255,0.18)' : 'none',
-            display: 'flex', alignItems: 'baseline', gap: 14,
-            justifyContent: 'space-between',
-          }}>
-            <div className="vp-display" style={{ fontSize: 42, lineHeight: 1, color: '#fff' }}>{s.n}</div>
-            <div className="vp-mono" style={{
-              fontSize: 11, textTransform: 'uppercase',
-              letterSpacing: '0.1em', color: 'rgba(255,255,255,0.7)', textAlign: 'right',
-            }}>{s.l}</div>
-          </div>
-        ))}
-      </div>
+      {/* Neli fakti lihtsa tekstina */}
+      <ul className="vp-hero-facts">
+        {facts.map((f) => <li key={f}>{f}</li>)}
+      </ul>
     </section>
   );
 }

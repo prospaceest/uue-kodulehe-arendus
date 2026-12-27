@@ -38,9 +38,6 @@ export default async function CategoryGrid() {
       {/* Section header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 36 }}>
         <div>
-          <div className="vp-eyebrow" style={{ marginBottom: 8 }}>
-            {tx(locale, '02 / Коллекции', '02 / Kollektsioonid')}
-          </div>
           <h2 className="vp-display" style={{ fontSize: 64, margin: 0 }}>
             {tx(locale, 'Покупки по категориям', 'Osta kategooria järgi')}
           </h2>
@@ -73,13 +70,12 @@ export default async function CategoryGrid() {
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   onError={undefined}
                 />
-                <span className="label">{cat.n}</span>
               </div>
 
               {/* Card footer */}
               <div style={{ padding: '18px 18px 20px' }}>
                 <div className="vp-eyebrow">
-                  {cat.n} / {count} {tx(locale, 'товаров', 'toodet')}
+                  {count} {tx(locale, 'товаров', 'toodet')}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
                   <span className="vp-display" style={{ fontSize: 28 }}>{label}</span>
