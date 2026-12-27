@@ -192,8 +192,7 @@ export const DISPLAY_ORDER: string[] = [
   'ASP115', 'ASP108', 'AVP609', 'AVP859',
 
   // ── Pealepandavad põrandaliistud ─────────────────────────────────────────
-  // MPA015 ja MPA217 tehti nähtavaks (2026-09) — hidden-väli eemaldati
-  // catalog.json-ist, rank oli siin juba valmis.
+  // MPA015, MPA217 ja AVP859 on poest väljas (hidden, 27.12.2026), rank jääb alles.
   'MPA015', 'MVP172', 'MVP018', 'MPA217', 'MPA317', 'MPA013', 'MPA302',
   'MPA301', 'ASP36', 'ASP38', 'ASP58', 'ASP78', 'ASP40', 'ASP60', 'ASP80',
   'ASP100',

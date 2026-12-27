@@ -1,5 +1,6 @@
 'use client';
 
+import { Price } from '@/lib/priceMode';
 import Link from 'next/link';
 import { useTx } from '@/lib/useTx';
 import { useLocale, useTranslations } from 'next-intl';
@@ -159,7 +160,6 @@ function Bestsellers() {
         {top10.map((prod, i) => {
           if (!prod) return null;
           const href = productUrl(prod, locale);
-          const priceStr = prod.price ? prod.price.toFixed(2).replace('.', ',') : '—';
 
           return (
             <Link
@@ -170,7 +170,7 @@ function Bestsellers() {
               <Top10Thumb sku={prod.sku} rank={i + 1} />
               <div style={{ flex: 1 }}>
                 <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)' }}>{prod.sku}</div>
-                <div style={{ fontSize: 14, fontWeight: 600 }}>{priceStr} €/m</div>
+                <div style={{ fontSize: 14, fontWeight: 600 }}><Price gross={prod.price} unit="€/m" /></div>
               </div>
               <span style={{ fontSize: 18 }}>→</span>
             </Link>
