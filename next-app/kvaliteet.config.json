@@ -1,0 +1,19 @@
+{
+  "saidid": [
+    {
+      "host": "varjuprofiilid.ee",
+      "sitemapid": ["/sitemap.xml", "/sitemap-ru.xml"],
+      "keelatud": ["nordgap"],
+      "lehed": ["/", "/tooted", "/mis-on-varjuprofiil", "/led-varjuprofiilid/lae", "/varjuprofiilid/poranda", "/varjuprofiilid/lae/ast20", "/kkk", "/korv", "/ru"]
+    },
+    {
+      "host": "varjoprofiilit.fi",
+      "sitemapid": ["/sitemap-fi.xml", "/sitemap-sv.xml"],
+      "keelatud": ["nordgap", "peitlenguksed.ee"],
+      "lehed": ["/", "/tuotteet", "/mika-on-varjoprofiili", "/jalleenmyyjille", "/sv"]
+    }
+  ],
+  "ainultPariskeskkonnas": ["/konto", "/ru/konto", "/sv/konto", "/sign-in", "/sign-up"],
+  "lighthouse": ["/", "/varjuprofiilid/lae/ast20"],
+  "piirid": { "performance": 80, "seo": 90, "accessibility": 85 }
+}
