@@ -132,8 +132,8 @@ const legacyImageRedirects = Object.entries(legacyImages as Record<string, strin
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Next saadab vaikimisi pealkirja, kirjelduse, canonical'i ja hreflang'i brauserile
-  // ja Googlebotile alles lehe kehas. Google loeb canonical'it ja hreflang'i ainult
-  // päisest (<head>), seepärast ootame need igale külastajale enne päise saatmist ära.
+  // ja Googlebotile alles lehe kehas. Google arvestab lehe canonical'it ainult
+  // päises (<head>) ja hreflang'i silt peab samuti olema seal, seepärast saadame need kõigile päises.
   htmlLimitedBots: /.*/,
   redirects,
 };
