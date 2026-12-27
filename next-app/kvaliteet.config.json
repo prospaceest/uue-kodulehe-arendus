@@ -13,8 +13,8 @@
       "lehed": ["/", "/tuotteet", "/mika-on-varjoprofiili", "/jalleenmyyjille", "/sv"]
     }
   ],
-  "teadaVead": ["pais", "laius"],
+  "teadaVead": [],
   "ainultPariskeskkonnas": ["/konto", "/ru/konto", "/sv/konto", "/sign-in", "/sign-up"],
   "lighthouse": ["/", "/varjuprofiilid/lae/ast20"],
-  "piirid": { "performance": 70, "seo": 90, "accessibility": 85 }
+  "piirid": { "performance": 70, "seo": 95, "accessibility": 85 }
 }
