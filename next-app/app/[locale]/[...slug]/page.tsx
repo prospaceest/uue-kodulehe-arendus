@@ -3,10 +3,14 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import { products, productUrl, productPath, productText } from '@/lib/catalog';
 import ProductClient from '@/components/product/ProductClient';
-import { getProductImages } from '@/lib/productImages';
+import { getImageRole, getProductImages } from '@/lib/productImages';
 import { site } from '@/lib/site';
 import { MARKETS, marketForLocale, marketPrice, OG_LOCALE } from '@/lib/markets';
 import JsonLd from '@/components/seo/JsonLd';
+
+// LPA126_14.jpg on mõõtjoonis, kuigi see on poekaardi kaanepilt; ühendusdetailide
+// pildid (kuni 250 px) on jagamiseks liiga väikesed.
+const NOT_FOR_SHARING = /LPA126_14\.jpg$|-(outer|inner|endcap|connector)\.png$/;
 
 type Props = {
   params: Promise<{ locale: string; slug: string[] }>;
@@ -74,6 +78,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   languages['x-default'] = absUrl(product.urlPath, MARKETS.ee.origin);
 
+  // Jagamispilt: toote enda foto, mitte mõõtjoonis. AVIF-i jagamisteenused ei näita, seepärast
+  // (ja pildita tootel) jääb saidi üldine pilt.
+  const ownImage = getProductImages(product.sku).find((u) => /\.(jpe?g|png|webp)$/i.test(u) && !getImageRole(u).dimension && !NOT_FOR_SHARING.test(u));
+  const image = ownImage
+    ? { url: ownImage, alt: `${name} – ${seoName}` }
+    : { url: '/assets/hero-hoeljuv-lagi.jpg', alt: selfMarket.storefront };
+
   return {
     title: `${name} – ${seoName}`,
     description: description.slice(0, 160),
@@ -82,7 +93,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${name} – ${seoName}`,
       description: description.slice(0, 160),
       locale: OG_LOCALE[locale] ?? 'et_EE',
+      siteName: selfMarket.storefront,
+      images: [image],
     },
+    twitter: { card: 'summary_large_image', images: [image] },
   };
 }
 

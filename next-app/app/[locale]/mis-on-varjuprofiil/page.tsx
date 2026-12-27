@@ -22,43 +22,63 @@ export async function generateMetadata(): Promise<Metadata> {
 const FAQ = [
   {
     q: 'Mis on varjuprofiil?',
+    qRu: 'Что такое теневой профиль?',
     a: 'Varjuprofiil on alumiiniumist arhitektuurne profiil, mis paigaldatakse kahe pinna ühenduskohta nii, et tekitab tahtliku, ühtlase varjujoone. Inglise keeles tuntakse seda kui shadow gap profile.',
+    aRu: 'Теневой профиль — это архитектурный профиль из алюминия, который монтируется в стык двух поверхностей и создаёт намеренную, ровную теневую линию. По-английски он называется shadow gap profile.',
   },
   {
     q: 'Mille poolest erineb LED varjuprofiil dekoratiivsest varjuprofiilist?',
+    qRu: 'Чем теневой профиль с LED отличается от декоративного?',
     a: 'LED varjuprofiil on disainitud LED-riba paigalduseks ning sisaldab soont valgustusele ja võimalust hajutile. Dekoratiivne varjuprofiil on puhtalt arhitektuurne detail — see loob varjujoone, kuid valgust sellesse ei integreerita. Mõlemad on varjuprofiilid, vahe on funktsionaalsuses.',
+    aRu: 'Профиль с LED рассчитан на установку светодиодной ленты: в нём есть канал для подсветки и место для рассеивателя. Декоративный профиль — чисто архитектурная деталь: он создаёт теневую линию, но без света. Оба профиля теневые, разница в функции.',
   },
   {
     q: 'Kas varjuprofiil on sama, mis LED profiil?',
+    qRu: 'Теневой профиль и LED-профиль — это одно и то же?',
     a: 'Ei. Varjuprofiil on ülemmõiste arhitektuursele detailile, mis loob varjujoone. LED profiil on üks varjuprofiili kasutusviis — kui profiili soonde paigaldatakse LED-riba. Kõik LED profiilid on varjuprofiilid, kuid kõik varjuprofiilid ei ole LED profiilid.',
+    aRu: 'Нет. Теневой профиль — общее название детали, которая создаёт теневую линию. Если в канал такого профиля установить светодиодную ленту, получится теневой профиль с LED. Но подсветка есть не у всех теневых профилей.',
   },
   {
     q: 'Kuhu varjuprofiile paigaldatakse?',
+    qRu: 'Куда монтируют теневые профили?',
     a: 'Lae ja seina ühenduskohta (lae varjuprofiilid), seina ja põranda ühenduskohta (põranda varjuprofiilid), seinasiseste pindade üleminekutesse (seina peiteprofiilid) ning lae keskele dekoratiivseks elemendiks (kesklae varjuprofiilid).',
+    aRu: 'В стык потолка и стены (потолочные профили), в стык стены и пола (напольные профили), в переходы между поверхностями стены (настенные профили), а также в середину потолка как декоративный элемент.',
   },
   {
     q: 'Milliseid LED-ribasid kasutada laeprofiilide ja põrandaprofiilide jaoks?',
+    qRu: 'Какую LED-ленту выбрать для потолочных и напольных профилей?',
     a: 'Lae LED varjuprofiilidele: 12 W/m · 234 LED/m · 3000K · 24V. Põranda (ja seina) LED varjuprofiilidele: COB 16 W/m · 1350 lm/m · CRI 94 · 24V. COB-tehnoloogia annab ühtlase joone, kõrge heledus ja CRI 94 on kriitilised — põranda pind peegeldab valgust.',
+    aRu: 'Для потолочных профилей с LED: 12 Вт/м · 234 LED/м · 3000K · 24 В. Для напольных и настенных: COB 16 Вт/м · 1350 лм/м · CRI 94 · 24 В. Лента COB даёт ровную линию без видимых точек, а это важно у пола, потому что его поверхность отражает свет.',
   },
   {
     q: 'Millisest materjalist on varjuprofiil tehtud?',
+    qRu: 'Из какого материала сделан теневой профиль?',
     a: 'Alumiiniumsulam 6063-T5, mis on UV-kindel, niiskuskindel ja korrosioonivaba. Pinnaviimistlus võib olla anodeeritud, pulbervärvitud (mistahes RAL toonis) või looduslik.',
+    aRu: 'Из алюминиевого сплава 6063-T5, устойчивого к ультрафиолету, влаге и коррозии. Поверхность может быть анодированной, с порошковой окраской (любой оттенок RAL) или без покрытия.',
   },
   {
     q: 'Kui kaua varjuprofiil kestab?',
+    qRu: 'Сколько служит теневой профиль?',
     a: 'Õigesti paigaldatud alumiinium varjuprofiili eluiga on vähemalt 25 aastat. See ei painu, ei murdu ega muuda kuju nagu plast. Anodeeritud või pulbervärvitud viimistlus säilib niikaua.',
+    aRu: 'При правильном монтаже алюминиевый профиль служит долго: в отличие от пластика он не гнётся, не ломается и не меняет форму.',
   },
   {
     q: 'Kas varjuprofiile saab värvida?',
+    qRu: 'Можно ли красить теневые профили?',
     a: 'Jah. Standardvalik sisaldab anodeeritud (naturaalne metall), musta ja valget viimistlust. Tellimisel saame pulbervärvida mistahes RAL-toonis. Valmistoodet ei tohi kodus uuesti värvida, kuna see rikub korrosioonikaitse.',
+    aRu: 'Да. В стандартном ассортименте есть анодированная, чёрная и белая отделка. Под заказ выполняем порошковую окраску в любой оттенок RAL. Перекрашивать готовый профиль дома не следует: это нарушит защиту от коррозии.',
   },
   {
     q: 'Kas varjuprofiilid sobivad ka olemasolevasse interjööri?',
+    qRu: 'Подойдут ли теневые профили для уже готового интерьера?',
     a: 'Varjuprofiilid paigaldatakse tavaliselt ehituse või renoveerimise käigus, kuna nad asetsevad kipsplaadi sisse. Olemasolevasse interjööri lisamine on võimalik, kuid nõuab pinna avamist. Konkreetse projekti jaoks soovitame tasuta konsultatsiooni.',
+    aRu: 'Обычно теневые профили монтируют при строительстве или ремонте, потому что они встраиваются в гипсокартон. Добавить их в готовый интерьер можно, но для этого придётся вскрыть поверхность. По конкретному проекту советуем бесплатную консультацию.',
   },
   {
     q: 'Milline on varjujoone suurus — kuidas valida sügavus?',
-    a: 'Profiili number tähistab tavaliselt sügavust millimeetrites: AST5 = 5mm, AST10 = 10mm, AST20 = 20mm. Väike varjujoon (5–10mm) on subtiilsem, sobib väiksematesse ruumidesse. Suurem varjujoon (20–35mm) on dramaatilisem, sobib avaramatesse ruumidesse ja kõrgematesse lagedesse.',
+    qRu: 'Как выбрать размер теневой линии?',
+    a: 'Profiili number näitab varjujoone mõõtu ligikaudu, täpne laius millimeetrites on tootelehel ja mõõtjoonisel. Väike varjujoon (5–10mm) on subtiilsem, sobib väiksematesse ruumidesse. Suurem varjujoon (20–35mm) on dramaatilisem, sobib avaramatesse ruumidesse ja kõrgematesse lagedesse.',
+    aRu: 'Номер профиля указывает размер теневой линии приблизительно, точная ширина в миллиметрах указана на странице товара и на чертеже. Узкая линия (5–10 мм) сдержаннее и подходит для небольших помещений. Широкая линия (20–35 мм) выразительнее и подходит для просторных помещений с высокими потолками.',
   },
 ];
 
@@ -72,8 +92,8 @@ export default async function MisOnVarjuprofiilPage() {
     '@type': 'FAQPage',
     mainEntity: FAQ.map((f) => ({
       '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
+      name: tx(locale, f.qRu, f.q),
+      acceptedAnswer: { '@type': 'Answer', text: tx(locale, f.aRu, f.a) },
     })),
   };
 
@@ -483,8 +503,8 @@ export default async function MisOnVarjuprofiilPage() {
           <div>
             {FAQ.map((item, i) => (
               <div key={i} style={{ padding: '18px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(0,0,0,0.1)' }}>
-                <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{tx(locale, item.q, item.q)}</div>
-                <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--ink-2)', margin: 0 }}>{tx(locale, item.a, item.a)}</p>
+                <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{tx(locale, item.qRu, item.q)}</div>
+                <p style={{ fontSize: 14, lineHeight: 1.65, color: 'var(--ink-2)', margin: 0 }}>{tx(locale, item.aRu, item.a)}</p>
               </div>
             ))}
           </div>
