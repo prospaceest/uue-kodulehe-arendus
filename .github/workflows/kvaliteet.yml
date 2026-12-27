@@ -1,6 +1,6 @@
 name: Kvaliteedikontroll
 
-# Ükski muudatus ei lähe üles enne, kui see kontroll on roheline.
+# Reegel: PR-i ei ühendata enne, kui see kontroll on roheline.
 # Lehed ja alampiirid: next-app/kvaliteet.config.json. Tulemus on jooksu kokkuvõttes (Summary).
 
 on:
