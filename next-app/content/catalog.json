@@ -2178,6 +2178,7 @@
   },
   {
    "sku": "MPA217",
+   "hidden": true,
    "name": "MPA217",
    "nameRu": "MPA217",
    "collection": "Põrandaliistud",
@@ -2239,6 +2240,7 @@
   },
   {
    "sku": "MPA015",
+   "hidden": true,
    "name": "MPA015",
    "nameRu": "MPA015",
    "collection": "Põrandaliistud",
@@ -2794,6 +2796,7 @@
   },
   {
    "sku": "AVP859",
+   "hidden": true,
    "name": "AVP859",
    "nameRu": "AVP859",
    "collection": "Põrandaprofiilid",

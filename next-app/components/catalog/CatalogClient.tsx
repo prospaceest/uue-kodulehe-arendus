@@ -8,6 +8,7 @@ import Link from 'next/link';
 import ProductCard from './ProductCard';
 import { byDisplayOrder, type Product, type Category } from '@/lib/catalog';
 import { lp } from '@/lib/pageUrls';
+import { usePriceMode } from '@/lib/priceMode';
 
 const CAT_RU: Record<string, string> = {
   Laeprofiilid: 'Потолочные',
@@ -20,11 +21,22 @@ const CAT_RU: Record<string, string> = {
   'Muud tooted': 'Прочие товары',
 };
 
+// Värvus tuleb kataloogist nime järgi (sama värvi hex on kataloogis eri kujul:
+// must on nii #0a0a0a kui #000000), seega võrdleme nime, mitte koodi.
 const COLOR_CHOICES = [
-  { hex: '#D4D4D4', nameEt: 'Hõbe',   nameRu: 'Серебро' },
-  { hex: '#000000', nameEt: 'Must',    nameRu: 'Чёрный' },
-  { hex: '#FFFFFF', nameEt: 'Valge',   nameRu: 'Белый' },
+  { key: 'Töötlemata', hex: '#A8A8A8', nameRu: 'Без обработки' },
+  { key: 'Hõbe',       hex: '#D4D4D4', nameRu: 'Серебро' },
+  { key: 'Must',       hex: '#0a0a0a', nameRu: 'Чёрный' },
+  { key: 'Valge',      hex: '#FFFFFF', nameRu: 'Белый' },
 ];
+const CAT_ORDER = ['Laeprofiilid', 'Põrandaprofiilid', 'Seina peiteprofiilid', 'Põrandaliistud', 'Nurgaprofiilid', 'Kardinaprofiilid', 'Lisatarvikud', 'Muud tooted'];
+const MAX_PRICE = 50;
+
+const colorKey = (name: string) => (name === 'Matt valge' ? 'Valge' : name);
+const catsOf = (p: Product) => p.collection.split(';').map((s) => s.trim());
+/** LED-filter käib ainult profiilide kohta: tarvikud ei kuulu kumbagi rühma. */
+const ledOf = (p: Product): Led | undefined =>
+  catsOf(p).includes('Lisatarvikud') ? undefined : p.ledCompatible ? 'led' : 'no-led';
 
 type Props = {
   products: Product[];
@@ -32,254 +44,190 @@ type Props = {
   initialCat?: string;
 };
 
-type LedFilter = 'all' | 'led' | 'no-led';
+type Led = 'led' | 'no-led';
 type SortKey = 'catalog' | 'price-asc' | 'price-desc';
 
 export default function CatalogClient({ products, categories, initialCat }: Props) {
   const locale = useLocale();
-  const ru = locale === 'ru';
   const tx = useTx();
   const market = marketForLocale(locale);
+  const { mode, show, label: vatLabel } = usePriceMode();
 
   const [activeCat, setActiveCat] = useState<string | null>(initialCat ?? null);
-  const [activeColors, setActiveColors] = useState<string[]>([]);
-  const [ledFilter, setLedFilter] = useState<LedFilter>('all');
-  const [maxPrice, setMaxPrice] = useState(50);
+  const [colors, setColors] = useState<string[]>([]);
+  const [led, setLed] = useState<Led[]>([]);
+  const [stock, setStock] = useState(false);
+  const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
   const [sort, setSort] = useState<SortKey>('catalog');
+  const [open, setOpen] = useState(false); // filtrid telefonis
 
   // Kategoorianimi tuleb kataloogist eesti keeles. Vene tõlge on CAT_RU
   // kaardis, soome ja rootsi oma sõnastikus (tx).
-  function catLabel(name: string) {
-    return tx(CAT_RU[name] ?? name, name);
-  }
+  const catLabel = (name: string) => tx(CAT_RU[name] ?? name, name);
+  const ledLabel = (k: Led) => (k === 'led' ? tx('С LED', 'LED-iga') : tx('Без LED', 'LED-ita'));
+  const colorLabel = (key: string) => tx(COLOR_CHOICES.find((c) => c.key === key)?.nameRu ?? key, key);
+  const flip = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-  function toggleColor(hex: string) {
-    setActiveColors((prev) =>
-      prev.includes(hex) ? prev.filter((c) => c !== hex) : [...prev, hex]
-    );
-  }
+  // Üks toode võib olla kahes kategoorias, aga loendis ja arvudes on ta üks kord.
+  const items = useMemo(() => [...new Map(products.map((p) => [p.sku, p])).values()], [products]);
 
-  function clearAll() {
-    setActiveCat(null);
-    setActiveColors([]);
-    setLedFilter('all');
-    setMaxPrice(50);
-    setSort('catalog');
-  }
+  const catList = useMemo(() => {
+    const names = [...new Set(categories.flatMap((c) => c.name.split(';').map((s) => s.trim())))];
+    const rank = (n: string) => (CAT_ORDER.indexOf(n) + 1 || 99);
+    return names
+      .map((name) => ({ name, count: items.filter((p) => catsOf(p).includes(name)).length }))
+      .filter((c) => c.count > 0)
+      .sort((a, b) => rank(a.name) - rank(b.name));
+  }, [items, categories]);
+
+  // Arvud filtrite taga on valitud kategooria sees, nagu Nordhelas.
+  const inCat = useMemo(() => (activeCat ? items.filter((p) => catsOf(p).includes(activeCat)) : items), [items, activeCat]);
+  const ledCount = (k: Led) => inCat.filter((p) => ledOf(p) === k).length;
+  const colorCount = (key: string) => inCat.filter((p) => p.colors.some((c) => colorKey(c.name) === key)).length;
+  const showLed = led.length > 0 || (ledCount('led') > 0 && ledCount('no-led') > 0);
 
   const filtered = useMemo(() => {
-    const seen = new Set<string>();
-    let items = products.filter((p) => {
-      if (activeCat && !p.collection.split(';').map((s) => s.trim()).includes(activeCat)) return false;
-      if (ledFilter === 'led' && !p.ledCompatible) return false;
-      if (ledFilter === 'no-led' && p.ledCompatible) return false;
-      if (marketPrice(p.price, market) > maxPrice) return false;
-      if (activeColors.length > 0) {
-        const hexes = p.colors.map((c) => c.hex.toUpperCase());
-        if (!activeColors.some((h) => hexes.includes(h.toUpperCase()))) return false;
-      }
-      if (seen.has(p.sku)) return false;
-      seen.add(p.sku);
-      return true;
+    const list = inCat.filter((p) => {
+      const l = ledOf(p);
+      return (
+        (!led.length || (l !== undefined && led.includes(l))) &&
+        (!colors.length || p.colors.some((c) => colors.includes(colorKey(c.name)))) &&
+        (!stock || p.ribbon === 'LAOS') &&
+        (maxPrice >= MAX_PRICE || show(marketPrice(p.price, market)) <= maxPrice)
+      );
     });
     // Vaikimisi kataloogi järjestus (lib/catalog.ts DISPLAY_ORDER) — lagi →
     // põrand → pealepandavad liistud → süvistatavad → nurga/kardina.
-    if (sort === 'catalog')    items = [...items].sort(byDisplayOrder);
-    if (sort === 'price-asc')  items = [...items].sort((a, b) => marketPrice(a.price, market) - marketPrice(b.price, market));
-    if (sort === 'price-desc') items = [...items].sort((a, b) => marketPrice(b.price, market) - marketPrice(a.price, market));
-    return items;
-  }, [products, activeCat, activeColors, ledFilter, maxPrice, sort]);
+    if (sort === 'price-asc') return list.sort((a, b) => marketPrice(a.price, market) - marketPrice(b.price, market));
+    if (sort === 'price-desc') return list.sort((a, b) => marketPrice(b.price, market) - marketPrice(a.price, market));
+    return list.sort(byDisplayOrder);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- show sõltub ainult mode'ist ja turust
+  }, [inCat, led, colors, stock, maxPrice, sort, market, mode]);
 
-  const activeFilterCount =
-    (activeCat ? 1 : 0) +
-    activeColors.length +
-    (ledFilter !== 'all' ? 1 : 0) +
-    (maxPrice < 50 ? 1 : 0);
+  const chips = [
+    ...(activeCat ? [{ label: catLabel(activeCat), remove: () => setActiveCat(null) }] : []),
+    ...led.map((k) => ({ label: ledLabel(k), remove: () => setLed(led.filter((x) => x !== k)) })),
+    ...colors.map((k) => ({ label: colorLabel(k), remove: () => setColors(colors.filter((x) => x !== k)) })),
+    ...(stock ? [{ label: tx('В наличии', 'Laos'), remove: () => setStock(false) }] : []),
+    ...(maxPrice < MAX_PRICE ? [{ label: `≤ ${maxPrice} €`, remove: () => setMaxPrice(MAX_PRICE) }] : []),
+  ];
+  const clearAll = () => {
+    setActiveCat(null);
+    setColors([]);
+    setLed([]);
+    setStock(false);
+    setMaxPrice(MAX_PRICE);
+  };
 
-  const pageTitle = activeCat ? catLabel(activeCat) : (tx('Все товары.', 'Kõik tooted.'));
+  const pageTitle = activeCat ? catLabel(activeCat) : tx('Все товары.', 'Kõik tooted.');
 
   return (
-    <div>
-      {/* Page header */}
-      <section style={{ padding: '48px 56px', borderBottom: 'var(--border)' }}>
-        <div className="vp-eyebrow" style={{ marginBottom: 10 }}>
+    <div className="vp-shop">
+      <header className="vp-shop-head">
+        <div className="vp-eyebrow">
           <Link href={lp('/', locale)}>{tx('Главная', 'Avaleht')}</Link>
           {' / '}
           <Link href={lp('/tooted', locale)}>{tx('Магазин', 'Pood')}</Link>
           {activeCat && <> / <span style={{ color: 'var(--ink)' }}>{catLabel(activeCat)}</span></>}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 32 }}>
-          <h1 className="vp-display" style={{ fontSize: 'clamp(56px, 7vw, 112px)', margin: 0 }}>
-            {pageTitle}
-          </h1>
-          <p style={{ maxWidth: 380, fontSize: 15, color: 'var(--ink-2)', textAlign: 'right' }}>
-            <span className="vp-mono" style={{ fontSize: 12 }}>{products.length} SKU</span>
-          </p>
-        </div>
-      </section>
+        <h1 className="vp-display">{pageTitle}</h1>
+      </header>
 
-      {/* Sidebar + grid */}
-      <section style={{ display: 'grid', gridTemplateColumns: '260px 1fr' }}>
-        {/* Sidebar */}
-        <aside className="vp-catalog-sidebar" style={{ padding: '28px 24px', borderRight: 'var(--border)', position: 'sticky', top: 60, alignSelf: 'start', maxHeight: 'calc(100vh - 60px)', overflowY: 'auto' }}>
-          <div className="vp-eyebrow" style={{ marginBottom: 18, display: 'flex', justifyContent: 'space-between' }}>
-            <span>{tx('Фильтры', 'Filtrid')}</span>
-            <span>{activeFilterCount} {tx('активных', 'aktiivset')}</span>
-          </div>
+      <div className="vp-shop-body">
+        <button type="button" className="vp-btn vp-btn--ghost vp-shop-toggle" aria-expanded={open} aria-controls="shop-filters" onClick={() => setOpen((o) => !o)}>
+          {tx('Фильтры', 'Filtrid')}{chips.length ? ` (${chips.length})` : ''}
+        </button>
 
-          {/* Category filter */}
-          <div style={{ marginBottom: 24, paddingBottom: 18, borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>{tx('Категория', 'Kategooria')}</div>
-            <CheckRow
-              checked={!activeCat}
-              onClick={() => setActiveCat(null)}
-              label={`${tx('Все', 'Kõik')} (${products.length})`}
-            />
-            {categories.map((c) => (
-              <CheckRow
-                key={c.name}
-                checked={activeCat === c.name}
-                onClick={() => setActiveCat(activeCat === c.name ? null : c.name)}
-                label={`${catLabel(c.name)} (${c.count})`}
-              />
+        <aside id="shop-filters" aria-label={tx('Фильтры', 'Filtrid')} className={open ? 'vp-shop-side open' : 'vp-shop-side'}>
+          <div role="group" aria-label={tx('Категория', 'Kategooria')} className="vp-shop-cats">
+            <span className="vp-shop-legend">{tx('Категория', 'Kategooria')}</span>
+            {[{ name: null as string | null, count: items.length }, ...catList].map((c) => (
+              <button key={c.name ?? 'all'} type="button" aria-pressed={activeCat === c.name} onClick={() => setActiveCat(c.name)}>
+                <span>{c.name ? catLabel(c.name) : tx('Все', 'Kõik')}</span>
+                <span className="n">{c.count}</span>
+              </button>
             ))}
           </div>
 
-          {/* LED filter */}
-          <div style={{ marginBottom: 24, paddingBottom: 18, borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>{tx('LED-готовность', 'LED-valmidus')}</div>
-            {([
-              { k: 'all',    l: tx('Все', 'Kõik')      },
-              { k: 'led',    l: tx('⚡ С LED', '⚡ LED-iga') },
-              { k: 'no-led', l: tx('Без LED', 'Ilma LED')  },
-            ] as { k: LedFilter; l: string }[]).map((opt) => (
-              <RadioRow
-                key={opt.k}
-                checked={ledFilter === opt.k}
-                onClick={() => setLedFilter(opt.k)}
-                label={opt.l}
-              />
-            ))}
-          </div>
+          {showLed && (
+            <fieldset>
+              <legend>LED</legend>
+              {(['led', 'no-led'] as const).map((k) => (
+                <label key={k}>
+                  <input type="checkbox" checked={led.includes(k)} onChange={() => setLed(flip(led, k))} />
+                  <span>{ledLabel(k)}</span>
+                  <span className="n">{ledCount(k)}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
 
-          {/* Color filter */}
-          <div style={{ marginBottom: 24, paddingBottom: 18, borderBottom: '1px solid rgba(0,0,0,0.1)' }}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>{tx('Цвет', 'Värvus')}</div>
-            {COLOR_CHOICES.map((c) => (
-              <CheckRow
-                key={c.hex}
-                checked={activeColors.includes(c.hex)}
-                onClick={() => toggleColor(c.hex)}
-                label={tx(c.nameRu, c.nameEt)}
-                swatch={c.hex}
-              />
+          <fieldset>
+            <legend>{tx('Цвет', 'Värvus')}</legend>
+            {COLOR_CHOICES.filter((c) => colors.includes(c.key) || colorCount(c.key) > 0).map((c) => (
+              <label key={c.key}>
+                <input type="checkbox" checked={colors.includes(c.key)} onChange={() => setColors(flip(colors, c.key))} />
+                <i style={{ background: c.hex }} />
+                <span>{colorLabel(c.key)}</span>
+                <span className="n">{colorCount(c.key)}</span>
+              </label>
             ))}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--muted)' }}>
-              <span style={{ width: 16, height: 16, border: 'var(--border)' }} />
-              {tx('RAL под заказ', 'RAL eritellimus')}
-            </div>
-          </div>
+            <span className="vp-shop-note">+ {tx('RAL под заказ', 'RAL eritellimus')}</span>
+          </fieldset>
 
-          {/* Price filter */}
-          <div style={{ marginBottom: 18 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
-              {tx('Цена (€/пог.м)', 'Hind (€/m)')}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'JetBrains Mono', fontSize: 11, color: 'var(--muted)', marginBottom: 6 }}>
-              <span>0 €</span><span>{maxPrice} €</span>
-            </div>
+          <fieldset>
+            <legend>{tx('Наличие', 'Saadavus')}</legend>
+            <label>
+              <input type="checkbox" checked={stock} onChange={(e) => setStock(e.target.checked)} />
+              <span>{tx('Только в наличии', 'Ainult laos')}</span>
+              <span className="n">{inCat.filter((p) => p.ribbon === 'LAOS').length}</span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>{tx('Цена (€/пог.м)', 'Hind (€/m)')} · {vatLabel}</legend>
+            <div className="vp-shop-range"><span>0 €</span><span>{maxPrice} €</span></div>
             <input
-              type="range" min={0} max={50} step={1} value={maxPrice}
-              onChange={(e) => setMaxPrice(parseInt(e.target.value))}
-              style={{ width: '100%' }}
+              type="range" min={1} max={MAX_PRICE} step={1} value={maxPrice}
+              aria-label={tx('Цена (€/пог.м)', 'Hind (€/m)')}
+              onChange={(e) => setMaxPrice(parseInt(e.target.value, 10))}
             />
-          </div>
+          </fieldset>
         </aside>
 
-        {/* Product grid */}
-        <div style={{ padding: '24px 32px' }}>
-          {/* Toolbar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, gap: 12, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              {activeCat && (
-                <button className="vp-chip vp-chip--active" onClick={() => setActiveCat(null)}>
-                  {catLabel(activeCat)} ✕
-                </button>
-              )}
-              {ledFilter !== 'all' && (
-                <button className="vp-chip vp-chip--active" onClick={() => setLedFilter('all')}>
-                  {ledFilter === 'led' ? (tx('⚡ С LED', '⚡ LED-iga')) : (tx('Без LED', 'Ilma LED'))} ✕
-                </button>
-              )}
-              {activeColors.map((hex) => (
-                <button key={hex} className="vp-chip vp-chip--active" onClick={() => toggleColor(hex)}>
-                  {(() => { const c = COLOR_CHOICES.find((x) => x.hex === hex); return c ? tx(c.nameRu, c.nameEt) : ''; })()} ✕
+        <div className="vp-shop-main">
+          <div className="vp-shop-bar">
+            <div className="vp-shop-chips">
+              <strong aria-live="polite">{filtered.length} {tx('товаров', 'toodet')}</strong>
+              {chips.map((c) => (
+                <button key={c.label} type="button" className="vp-shop-chip" onClick={c.remove} aria-label={`${tx('Убрать фильтр', 'Eemalda filter')}: ${c.label}`}>
+                  {c.label} <span aria-hidden="true">✕</span>
                 </button>
               ))}
-              {activeFilterCount > 0 && (
-                <button onClick={clearAll} style={{ fontFamily: 'JetBrains Mono', fontSize: 11, textTransform: 'uppercase', background: 'none', border: 'none', borderBottom: '1px solid var(--ink)', cursor: 'pointer', padding: 0 }}>
-                  {tx('Очистить все', 'Tühjenda kõik')}
-                </button>
+              {chips.length > 0 && (
+                <button type="button" className="vp-shop-clear" onClick={clearAll}>{tx('Очистить все', 'Tühjenda kõik')}</button>
               )}
             </div>
-
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center', fontFamily: 'JetBrains Mono', fontSize: 12 }}>
-              <span style={{ color: 'var(--muted)' }}>
-                {filtered.length} {tx('товаров', 'toodet')}
-              </span>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
-                style={{ border: 'var(--border)', background: 'var(--paper)', padding: '6px 10px', fontFamily: 'JetBrains Mono', fontSize: 11, color: 'var(--ink)', cursor: 'pointer' }}
-              >
-                <option value="catalog">{tx('По каталогу', 'Kataloogi järjestus')}</option>
-                <option value="price-asc">{tx('Цена ↑', 'Hind ↑')}</option>
-                <option value="price-desc">{tx('Цена ↓', 'Hind ↓')}</option>
-              </select>
-            </div>
+            <select aria-label={tx('Сортировка', 'Järjestus')} value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+              <option value="catalog">{tx('По каталогу', 'Kataloogi järjestus')}</option>
+              <option value="price-asc">{tx('Цена ↑', 'Hind ↑')}</option>
+              <option value="price-desc">{tx('Цена ↓', 'Hind ↓')}</option>
+            </select>
           </div>
 
-          {/* Cards */}
           {filtered.length > 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+            <div className="vp-shop-grid">
               {filtered.map((p) => (
                 <ProductCard key={p.sku} product={p} locale={locale} />
               ))}
             </div>
           ) : (
-            <div style={{ padding: 80, textAlign: 'center', color: 'var(--muted)', fontFamily: 'JetBrains Mono' }}>
+            <p style={{ padding: '48px 0', color: 'var(--muted)' }}>
               {tx('По этим фильтрам товаров не найдено.', 'Selle filtriga tooteid ei leitud.')}
-            </div>
+            </p>
           )}
         </div>
-      </section>
+      </div>
     </div>
-  );
-}
-
-// ----------------------------------------------------------------
-// Small helper components
-// ----------------------------------------------------------------
-
-function CheckRow({ checked, onClick, label, swatch }: { checked: boolean; onClick: () => void; label: string; swatch?: string }) {
-  return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, marginBottom: 6, cursor: 'pointer', color: 'var(--ink-2)' }} onClick={onClick}>
-      <span style={{ width: 16, height: 16, border: 'var(--border)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: checked ? 'var(--ink)' : 'transparent', color: 'var(--paper)', fontSize: 10, flexShrink: 0 }}>
-        {checked ? '✓' : ''}
-      </span>
-      {swatch && <span style={{ width: 14, height: 14, borderRadius: '50%', background: swatch, border: '1px solid var(--ink)', flexShrink: 0 }} />}
-      {label}
-    </label>
-  );
-}
-
-function RadioRow({ checked, onClick, label }: { checked: boolean; onClick: () => void; label: string }) {
-  return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, marginBottom: 6, cursor: 'pointer', color: 'var(--ink-2)' }} onClick={onClick}>
-      <span style={{ width: 16, height: 16, border: 'var(--border)', borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        {checked && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--ink)' }} />}
-      </span>
-      {label}
-    </label>
   );
 }

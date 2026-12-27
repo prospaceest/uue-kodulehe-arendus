@@ -3,7 +3,8 @@ import { tx } from '@/lib/tx';
 import { getLocale } from 'next-intl/server';
 import Link from 'next/link';
 import { products, productUrl, productText } from '@/lib/catalog';
-import { getProductImagePath } from '@/lib/productImages';
+import { getCardImagePath } from '@/lib/cardImages';
+import { Price } from '@/lib/priceMode';
 import { lp, pageAlternates } from '@/lib/pageUrls';
 import { pageMetaOverride } from '@/lib/pageMeta';
 
@@ -141,7 +142,7 @@ export default async function Varjuprofiilid() {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
             {dekorProducts.map((p) => {
-              const img = getProductImagePath(p.sku);
+              const img = getCardImagePath(p.sku);
               const href = productUrl(p, locale);
               return (
                 <Link key={p.sku} href={href} style={{ border: 'var(--border)', display: 'block', textDecoration: 'none', color: 'inherit', background: 'var(--paper)' }}>
@@ -153,7 +154,7 @@ export default async function Varjuprofiilid() {
                   <div style={{ padding: '12px 14px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 3 }}>
                       <span className="vp-mono" style={{ fontSize: 11 }}>{p.sku}</span>
-                      <span style={{ fontWeight: 600, fontSize: 14 }}>{p.price.toFixed(2).replace('.', ',')} {tx(locale, '€/пог.м', '€/m')}</span>
+                      <span style={{ fontWeight: 600, fontSize: 14 }}><Price gross={p.price} unit={tx(locale, '€/пог.м', '€/m')} /></span>
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--ink-2)' }}>{productText(p, locale).seoName}</div>
                   </div>

@@ -222,6 +222,13 @@
     "tryAgain": "Prova andra sökord eller se hela utbudet."
   },
   "auto": {
+    "9xf9rc": "Med LED",
+    "5iv1cz": "Utan LED",
+    "hhqzmz": "Tillgänglighet",
+    "184lgrb": "Endast i lager",
+    "1pcgw40": "I lager",
+    "4adqkp": "Sortering",
+    "oeazwu": "Ta bort filter",
     "1583784": "Gå med →",
     "1931587": "specs",
     "100r9ey": "Varjoprofiilit.fi — Skuggprofiler i aluminium i Finland",
@@ -1319,6 +1326,8 @@
     "hhl07j": "COB-LED",
     "resns9": "Anodisering",
     "1u7txx3": "Pulverlackering",
-    "16p32az": "RAL-kulör"
+    "16p32az": "RAL-kulör",
+    "1ykgpto": "Moms",
+    "1lu1tms": "NYHET"
   }
 }

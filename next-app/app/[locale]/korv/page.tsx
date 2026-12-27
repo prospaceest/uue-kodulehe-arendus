@@ -7,7 +7,8 @@ import { useLocale } from 'next-intl';
 import { useCart } from '@/lib/cart';
 import { site } from '@/lib/site';
 import { lp } from '@/lib/pageUrls';
-import { getProductImagePath } from '@/lib/productImages';
+import { getCardImagePath } from '@/lib/cardImages';
+import { usePriceMode } from '@/lib/priceMode';
 
 export default function CartPage() {
   const locale = useLocale();
@@ -17,6 +18,7 @@ export default function CartPage() {
   const { items, subtotal, shipping, total, removeItem, updateQty } = useCart();
 
   const fmt = (n: number) => n.toFixed(2).replace('.', ',');
+  const { mode, labels, show, label: vatLabel } = usePriceMode();
 
   return (
     <div>
@@ -47,9 +49,9 @@ export default function CartPage() {
                 return (
                   <div key={item.sku + item.color + (item.ralCode ?? '')} style={{ display: 'grid', gridTemplateColumns: '130px 1fr auto', gap: 24, padding: '28px 40px', borderBottom: 'var(--border)', alignItems: 'center' }}>
                     <div className="vp-photo" style={{ aspectRatio: '1', border: 'var(--border)', position: 'relative' }}>
-                      {getProductImagePath(item.sku.toUpperCase()) ? (
+                      {getCardImagePath(item.sku.toUpperCase()) ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={getProductImagePath(item.sku.toUpperCase())!} alt={item.sku} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                        <img src={getCardImagePath(item.sku.toUpperCase())!} alt={item.sku} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                       ) : (
                         <span className="label" style={{ fontSize: 9 }}>{item.sku.toLowerCase()}</span>
                       )}
@@ -74,10 +76,10 @@ export default function CartPage() {
                     <div style={{ textAlign: 'right' }}>
                       <div className="vp-mono" style={{ fontSize: 11, color: 'var(--muted)' }}>
                         {item.perPiece
-                          ? `${item.qty} ${tx('шт', 'tk')} × ${fmt(item.pricePerM)} €`
-                          : `${item.qty} × ${fmt(item.pieceLengthM).replace('.', ',')} m × ${fmt(item.pricePerM)} €`}
+                          ? `${item.qty} ${tx('шт', 'tk')} × ${fmt(show(item.pricePerM))} €`
+                          : `${item.qty} × ${fmt(item.pieceLengthM).replace('.', ',')} m × ${fmt(show(item.pricePerM))} €`}
                       </div>
-                      <div className="vp-display" style={{ fontSize: 32 }}>{fmt(lineTotal)}&nbsp;€</div>
+                      <div className="vp-display" style={{ fontSize: 32 }}>{fmt(show(lineTotal))}&nbsp;€</div>
                     </div>
                   </div>
                 );
@@ -96,25 +98,25 @@ export default function CartPage() {
           <h2 className="vp-display" style={{ fontSize: 42, margin: '0 0 22px' }}>{tx('Сводка', 'Kokkuvõte')}</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, marginBottom: 18 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span>{tx('Товары', 'Tooted')}</span>
-              <span>{fmt(subtotal)} €</span>
+              <span>{tx('Товары', 'Tooted')} · {vatLabel}</span>
+              <span>{fmt(show(subtotal))} €</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>{tx('Доставка (Venipak)', 'Tarne (Venipak)')}</span>
-              <span>{shipping === 0 ? (tx('Бесплатно', 'Tasuta')) : `${fmt(shipping)} €`}</span>
+              <span>{shipping === 0 ? (tx('Бесплатно', 'Tasuta')) : `${fmt(show(shipping))} €`}</span>
             </div>
             {subtotal > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--muted)', fontSize: 12 }}>
                 {/* Määr tuleb turult: Eestis 24%, Soomes 25,5%. Varem oli
                     nii silt kui arvutus 24% peale kõvasti kirjutatud. */}
-                <span>{tx('в т.ч. НДС', 'sh. käibemaks')} {String(market.vatPercent).replace('.', ',')}%</span>
+                <span>{mode === 'net' ? tx('НДС', 'Käibemaks') : tx('в т.ч. НДС', 'sh. käibemaks')} {String(market.vatPercent).replace('.', ',')}%</span>
                 <span>{fmt(total * (market.vatPercent / 100) / (1 + market.vatPercent / 100))} €</span>
               </div>
             )}
           </div>
           <hr className="vp-divider" style={{ margin: '18px 0' }} />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24 }}>
-            <span className="vp-eyebrow">{tx('Итого', 'Kokku')}</span>
+            <span className="vp-eyebrow">{tx('Итого', 'Kokku')} · {labels.gross}</span>
             <span className="vp-display" style={{ fontSize: 48 }}>{fmt(total)}&nbsp;€</span>
           </div>
           <Link

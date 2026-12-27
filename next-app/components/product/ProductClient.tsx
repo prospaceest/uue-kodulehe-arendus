@@ -7,7 +7,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/cart';
 import { productUrl, productText, type Product } from '@/lib/catalog';
-import { getProductImages, getProductImagePath, getImageRole } from '@/lib/productImages';
+import { getProductImages, getImageRole } from '@/lib/productImages';
+import { getCardImagePath, withCardImage } from '@/lib/cardImages';
+import { Price, usePriceMode } from '@/lib/priceMode';
 import { splitDescription } from '@/lib/productCopy';
 import { lp } from '@/lib/pageUrls';
 
@@ -91,6 +93,8 @@ export default function ProductClient({ product, related, locale }: Props) {
   }, [product.sku]);
 
   const isRal = color === 'RAL';
+  // activePrice läheb ostukorvi alati käibemaksuga; show() on ainult kuvamiseks.
+  const { show, label: vatLabel } = usePriceMode();
 
   // Kõik kuvatavad hinnad käivad turu käibemaksu kaudu: catalog.json hoiab
   // Eesti brutohinda 24%-ga, Soome pool arvutatakse netost 25,5%-ga.
@@ -103,7 +107,7 @@ export default function ProductClient({ product, related, locale }: Props) {
   })();
 
   const totalMeters = +(qty * pieceLength).toFixed(2);
-  const total = (activePrice * (perPiece ? qty : totalMeters)).toFixed(2).replace('.', ',');
+  const total = show(activePrice * (perPiece ? qty : totalMeters)).toFixed(2).replace('.', ',');
 
   const fmt = (n: number) =>
     (Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/, '')).replace('.', ',');
@@ -122,7 +126,7 @@ export default function ProductClient({ product, related, locale }: Props) {
 
   // Image URLs for gallery — resolved from the PRODUCT_IMAGES manifest
   // (same source the catalog cards use), not a naive {SKU}_1.jpg guess.
-  const imgSlots = getProductImages(product.sku);
+  const imgSlots = withCardImage(product.sku, getProductImages(product.sku));
   const validSlots = imgSlots.filter((_, i) => !imgFailed[i]);
 
   // Sisukas alt igale pildile: mõõtjoonis ja värvivariant said varem tühja alt'i,
@@ -229,17 +233,17 @@ export default function ProductClient({ product, related, locale }: Props) {
 
           {/* Price */}
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 8, paddingBottom: 8, flexWrap: 'wrap' }}>
-            <span className="vp-display" style={{ fontSize: 56 }}>{activePrice.toFixed(2).replace('.', ',')}&nbsp;€</span>
+            <span className="vp-display" style={{ fontSize: 56 }}>{show(activePrice).toFixed(2).replace('.', ',')}&nbsp;€</span>
             <span className="vp-mono" style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--muted)' }}>
-              / {perPiece ? tx('шт', 'tk') : tx('пог.м', 'jooksev meeter')} · {tx('с НДС', 'KM-ga')}
+              / {perPiece ? tx('шт', 'tk') : tx('пог.м', 'jooksev meeter')} · {vatLabel}
             </span>
           </div>
 
           {hasPriceRange && (
             <div className="vp-mono" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--muted)', marginBottom: 24, paddingBottom: 24, borderBottom: 'var(--border)' }}>
-              {hasMill && millPrice && `${tx('от', 'al.')} ${millPrice.toFixed(2).replace('.', ',')} € (${tx('без покрытия', 'töötlemata')})`}
+              {hasMill && millPrice && `${tx('от', 'al.')} ${show(millPrice).toFixed(2).replace('.', ',')} € (${tx('без покрытия', 'töötlemata')})`}
               {hasMill && hasRal && ' → '}
-              {hasRal && product.ralPrice && `${tx('до', 'kuni')} ${mp(product.ralPrice).toFixed(2).replace('.', ',')} € (${tx('цвет RAL', 'RAL värv')})`}
+              {hasRal && product.ralPrice && `${tx('до', 'kuni')} ${show(mp(product.ralPrice)).toFixed(2).replace('.', ',')} € (${tx('цвет RAL', 'RAL värv')})`}
               {' · '}{tx('выберите цвет ниже', 'vali värv allpool')}
             </div>
           )}
@@ -312,7 +316,7 @@ export default function ProductClient({ product, related, locale }: Props) {
               )}
             </div>
             <div style={{ flex: 1, textAlign: 'right' }}>
-              <div className="vp-eyebrow" style={{ marginBottom: 4 }}>{tx('Итого', 'Kokku')}</div>
+              <div className="vp-eyebrow" style={{ marginBottom: 4 }}>{tx('Итого', 'Kokku')} · {vatLabel}</div>
               <div className="vp-display" style={{ fontSize: 36 }}>{total}&nbsp;€</div>
             </div>
           </div>
@@ -435,7 +439,7 @@ export default function ProductClient({ product, related, locale }: Props) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
             {related.map((p) => {
               const href = productUrl(p, locale);
-              const relImg = getProductImagePath(p.sku);
+              const relImg = getCardImagePath(p.sku);
               return (
                 <Link key={p.sku} href={href} style={{ border: 'var(--border)', display: 'block', textDecoration: 'none', color: 'inherit', background: 'var(--paper)' }}>
                   <div className="vp-photo" style={{ aspectRatio: '1', borderBottom: 'var(--border)', position: 'relative' }}>
@@ -457,7 +461,7 @@ export default function ProductClient({ product, related, locale }: Props) {
                   <div style={{ padding: '14px 16px' }}>
                     <div className="vp-mono" style={{ fontSize: 12 }}>{p.sku}</div>
                     <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>{productText(p, locale).seoName}</div>
-                    <div style={{ fontWeight: 600, marginTop: 4 }}>{mp(p.price).toFixed(2).replace('.', ',')} €/m</div>
+                    <div style={{ fontWeight: 600, marginTop: 4 }}><Price gross={mp(p.price)} unit={p.unit === 'tk' || p.unit === 'kpl' ? `€/${tx('шт', 'tk')}` : tx('€/пог.м', '€/m')} /></div>
                   </div>
                 </Link>
               );
