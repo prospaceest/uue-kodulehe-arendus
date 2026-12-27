@@ -163,7 +163,7 @@ function Lightbox({ sceneIdx, setSceneIdx, onClose, ru }: { sceneIdx: number; se
           <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)', marginBottom: 8 }}>
             {tx('Выбрано · Точка', 'Valitud · Täpp')} {String(selectedHotspot + 1).padStart(2, '0')}
           </div>
-          <div style={{ fontFamily: '"VP Display", sans-serif', fontSize: 56, lineHeight: 0.95, marginBottom: 6 }}>{sel.sku}</div>
+          <div style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 56, lineHeight: 0.95, marginBottom: 6 }}>{sel.sku}</div>
           <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.75)', marginBottom: 18 }}>{tx(sel.labelRu, sel.label)}</div>
           <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 13, color: 'rgba(255,255,255,0.85)', marginBottom: 24 }}>{sel.price} €/m</div>
           <Link href={productHref} onClick={onClose} className="vp-btn" style={{ display: 'flex', justifyContent: 'center', background: '#fff', color: '#000', borderColor: '#fff' }}>

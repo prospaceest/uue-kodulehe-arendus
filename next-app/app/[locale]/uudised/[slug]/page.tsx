@@ -65,14 +65,14 @@ function MarkdownBody({ text }: { text: string }) {
     if (trimmed.startsWith('## ')) {
       flushList();
       nodes.push(
-        <h2 key={nodes.length} style={{ fontFamily: '"VP Display", sans-serif', fontSize: 'clamp(28px, 3vw, 40px)', margin: '40px 0 16px', lineHeight: 1 }}>
+        <h2 key={nodes.length} style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 'clamp(28px, 3vw, 40px)', margin: '40px 0 16px', lineHeight: 1 }}>
           {trimmed.slice(3)}
         </h2>
       );
     } else if (trimmed.startsWith('### ')) {
       flushList();
       nodes.push(
-        <h3 key={nodes.length} style={{ fontFamily: '"VP Display", sans-serif', fontSize: 'clamp(22px, 2.5vw, 30px)', margin: '28px 0 12px', lineHeight: 1 }}>
+        <h3 key={nodes.length} style={{ fontFamily: 'Inter, system-ui, sans-serif', fontSize: 'clamp(22px, 2.5vw, 30px)', margin: '28px 0 12px', lineHeight: 1 }}>
           {trimmed.slice(4)}
         </h3>
       );
