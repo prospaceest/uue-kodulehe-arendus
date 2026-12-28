@@ -10,7 +10,7 @@
  * 3. Lighthouse telefonivaates: kiirus, SEO ja ligipääsetavus.
  *    Mõõdetakse ainult esimest saiti (varjuprofiilid.ee).
  * Lehed ja alampiirid: kvaliteet.config.json. Üks viga peatab muudatuse. Tähelepanekud (ℹ️) ei peata.
- * „teadaVead": vead, mis olid lehel juba enne kontrolli tegemist. Neid näidatakse (⚠️), aga need ei peata.
+ * „teadaVead“: vead, mis olid lehel juba enne kontrolli tegemist. Neid näidatakse (⚠️), aga need ei peata.
  * Kui viga on parandatud, võta see nimekirjast ära, siis peatab kordumine muudatuse.
  */
 import { readFileSync, appendFileSync, mkdtempSync } from 'node:fs';
