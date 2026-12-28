@@ -38,6 +38,12 @@ const reas = async (list, n, fn) => {
   await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); }));
 };
 
+// ── 0. Sitemap'i muutmiskuupäevad ───────────────────────────────────────────
+try {
+  const m = execFileSync('node', [new URL('muutmiskuupaevad.mjs', import.meta.url).pathname, '--kontroll'], { encoding: 'utf8' }).trim();
+  out.push(m.startsWith('Muutunud lehti ei ole') ? '✅ sitemap\'i muutmiskuupäevad on ajakohased' : `ℹ️ sitemap'i kuupäev uuendamata, käivita node scripts/muutmiskuupaevad.mjs. ${m}`);
+} catch (e) { out.push(`ℹ️ sitemap'i kuupäevi ei saanud kontrollida: ${String(e.stderr || e.message).slice(0, 200)}`); }
+
 // ── 1. Kõik avalikud lehed ──────────────────────────────────────────────────
 for (const s of cfg.saidid) {
   const headers = { 'x-forwarded-host': s.host };
@@ -95,6 +101,9 @@ for (const s of cfg.saidid) {
   });
 
   if (valjaspoolPaist.length) teada('pais', `${s.host}: pealkiri, kirjeldus või canonical on väljaspool lehe päist (<head>) ${valjaspoolPaist.length} lehel, nt ${valjaspoolPaist[0]}`);
+  // Sama kirjeldus soome ja rootsi (või eesti ja vene) lehel tähendab, et tõlge on puudu.
+  const keel = (p) => (p.match(/^\/(ru|sv)(?=\/|$)/) || [])[1] || 'põhikeel';
+  for (const [, v] of kordused(kirjeldused)) if (new Set(v.map(keel)).size > 1) viga(`${s.host}: tõlge puudub, eri keeltes on sama kirjeldus: ${v.slice(0, 4).join(', ')}`);
   for (const [, v] of kordused(kirjeldused)) out.push(`ℹ️ ${s.host}: sama kirjeldus ${v.length} lehel: ${v.slice(0, 3).join(', ')}`);
   if (vigu === enne) korras(`${s.host}: uusi vigu ei ole, ${teed.size} lehte ja ${lingid.size} siselinki`);
 }

@@ -59,7 +59,7 @@ const FAQ = [
   {
     q: 'Kui kaua varjuprofiil kestab?',
     qRu: 'Сколько служит теневой профиль?',
-    a: 'Õigesti paigaldatud alumiinium varjuprofiili eluiga on vähemalt 25 aastat. See ei painu, ei murdu ega muuda kuju nagu plast. Anodeeritud või pulbervärvitud viimistlus säilib niikaua.',
+    a: 'Õigesti paigaldatud alumiiniumprofiil kestab kaua: erinevalt plastist ei paindu, ei murdu ega muuda see kuju.',
     aRu: 'При правильном монтаже алюминиевый профиль служит долго: в отличие от пластика он не гнётся, не ломается и не меняет форму.',
   },
   {
@@ -386,12 +386,12 @@ export default async function MisOnVarjuprofiilPage() {
       <section id="eelised" style={{ padding: '64px 56px', borderBottom: 'var(--border)', background: 'var(--paper-2)' }}>
         <div className="vp-eyebrow" style={{ marginBottom: 14 }}>{tx(locale, '06 / Преимущества', '06 / Eelised')}</div>
         <h2 className="vp-display" style={{ fontSize: 64, margin: '0 0 40px', lineHeight: 0.92 }}>
-          {tx(locale, 'Почему выбирают варjuprofiil.', 'Miks valida varjuprofiil.')}
+          {tx(locale, 'Почему выбирают теневой профиль.', 'Miks valida varjuprofiil.')}
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, background: 'var(--ink)', border: 'var(--border)' }}>
           {[
             { n: '01', tEt: 'Arhitektuurne puhtus', tRu: 'Архитектурная чистота', dEt: 'Sirged jooned, peidetud üleminekud. Asendab traditsioonilised katteliisud kaasaegse minimalistliku detailiga.', dRu: 'Прямые линии, скрытые переходы. Заменяет традиционные накладные планки современной минималистичной деталью.' },
-            { n: '02', tEt: 'Pikem eluiga', tRu: 'Долгий срок службы', dEt: 'Alumiinium 6063-T5 on UV-, niiskus- ja korrosioonikindel. Eluiga 25+ aastat.', dRu: 'Алюминий 6063-T5 устойчив к УФ, влаге и коррозии. Срок службы 25+ лет.' },
+            { n: '02', tEt: 'Pikem eluiga', tRu: 'Долгий срок службы', dEt: 'Alumiinium 6063-T5 on UV-, niiskus- ja korrosioonikindel.', dRu: 'Алюминий 6063-T5 устойчив к УФ, влаге и коррозии.' },
             { n: '03', tEt: 'Peidab ehitusvead', tRu: 'Скрывает дефекты', dEt: 'Varjuprofiil maskeerib pisikesed ebatasasused kipsplaatide ühenduskohtades.', dRu: 'Маскирует небольшие неровности на стыках гипсокартона.' },
             { n: '04', tEt: 'Mitmekülgne', tRu: 'Универсальный', dEt: 'Sobib eluruumidesse, kontoritesse, hotellidesse, restoranidesse — igal pool, kus disaini-kvaliteet on oluline.', dRu: 'Подходит для жилья, офисов, отелей, ресторанов — везде, где важно качество дизайна.' },
             { n: '05', tEt: 'Valikuline valgustus', tRu: 'Опциональное освещение', dEt: 'Sama profiili saab kasutada kas valgustusega või ilma — disainikeel on järjepidev.', dRu: 'Один и тот же профиль можно использовать со светом или без — дизайн-язык остаётся последовательным.' },
@@ -438,10 +438,10 @@ export default async function MisOnVarjuprofiilPage() {
               },
               {
                 n: '03',
-                qEt: 'Küsimus 3 — Millise sügavusega varjujoont soovid?',
-                qRu: 'Вопрос 3 — Какую глубину теневой линии хочешь?',
-                aEt: 'Profiili number tähistab tavaliselt sügavust mm-tes: AST5 = 5mm, AST10 = 10mm, AST22 = 22mm. Väike (5–10mm) on subtiilsem; suurem (20–35mm) on dramaatilisem.',
-                aRu: 'Номер профиля обычно указывает глубину в мм: AST5 = 5мм, AST10 = 10мм, AST22 = 22мм. Маленький (5–10мм) — субтильнее; больший (20–35мм) — эффектнее.',
+                qEt: 'Küsimus 3 — Kui laia varjujoont soovid?',
+                qRu: 'Вопрос 3 — Какой ширины теневую линию хочешь?',
+                aEt: 'Paljudel laeprofiilidel näitab number varjujoone laiust ligikaudu, kuid mitte alati: AST20, AST22 ja AST201 on kõik 22,5 mm laiad. Kitsas joon jääb tagasihoidlikuks, lai paistab rohkem välja. Täpse mõõdu leiad toote lehelt.',
+                aRu: 'У многих потолочных профилей номер примерно указывает ширину теневой линии, но не всегда: AST20, AST22 и AST201 имеют одинаковую ширину 22,5 мм. Узкая линия выглядит сдержанно, широкая заметнее. Точный размер смотри на странице товара.',
               },
               {
                 n: '04',

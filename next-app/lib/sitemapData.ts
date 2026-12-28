@@ -16,6 +16,12 @@ import {
 } from './pageUrls';
 import { MARKETS } from './markets';
 import { productPath } from './catalog';
+import kuupaevad from '@/content/muutmiskuupaevad.json';
+
+// Lehe päris muutmiskuupäev (scripts/muutmiskuupaevad.mjs). Ehituse aega ei
+// kasuta: Google arvestab lastmod'i ainult siis, kui see on järjepidevalt õige.
+// Kui kuupäeva ei ole, jääb lastmod välja.
+const muudetud = (tee: string) => (kuupaevad as Record<string, { kuupaev: string }>)[tee]?.kuupaev;
 
 // Soome turu URL-id ehitatakse teisele päritolule — sitemapis peavad olema
 // absoluutsed lõplikud aadressid, mitte Eesti domeen soome slugiga.
@@ -39,6 +45,7 @@ export type SitemapEntry = {
   ru: string;   // absolute RU url
   fi: string;   // absolute FI url (varjoprofiilit.fi)
   sv: string;   // absolute SV url (varjoprofiilit.fi/sv)
+  muudetud?: string; // eesti ja vene lehe viimane muutmine, AAAA-KK-PP
   priority: number;
   changeFrequency: 'weekly' | 'monthly';
 };
@@ -56,6 +63,7 @@ export function sitemapEntries(): SitemapEntry[] {
       ru: abs(ruPath(path)),
       fi: fiAbs(publicPath(path, 'fi')),
       sv: fiAbs(publicPath(path, 'sv')),
+      muudetud: muudetud(path),
       priority: path === '/' ? 1 : 0.8,
       changeFrequency: 'weekly',
     });
@@ -64,6 +72,7 @@ export function sitemapEntries(): SitemapEntry[] {
   for (const slug of INSPIRATION_SLUGS) {
     const path = `/inspiratsioon/${slug}`;
     entries.push({
+      muudetud: muudetud(path),
       et: abs(path), ru: abs(ruPath(path)),
       fi: fiAbs(publicPath(path, 'fi')), sv: fiAbs(publicPath(path, 'sv')),
       priority: 0.6, changeFrequency: 'monthly',
@@ -83,6 +92,7 @@ export function sitemapEntries(): SitemapEntry[] {
 
   for (const p of products) {
     entries.push({
+      muudetud: muudetud(noSlash(p.urlPath)),
       et: abs(noSlash(p.urlPath)),
       ru: abs(noSlash(`/ru${p.urlPathRu}`)),
       fi: fiAbs(noSlash(productPath(p, 'fi'))),
