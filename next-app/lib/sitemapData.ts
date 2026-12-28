@@ -19,7 +19,7 @@ import { productPath } from './catalog';
 import kuupaevad from '@/content/muutmiskuupaevad.json';
 
 // Lehe päris muutmiskuupäev (scripts/muutmiskuupaevad.mjs). Ehituse aega ei
-// kasuta: Google arvestab lastmod'i ainult siis, kui see on järjepidevalt õige.
+// kasuta: siis näeks iga leht iga ehituse järel muudetuna.
 // Kui kuupäeva ei ole, jääb lastmod välja.
 const muudetud = (tee: string) => (kuupaevad as Record<string, { kuupaev: string }>)[tee]?.kuupaev;
 
